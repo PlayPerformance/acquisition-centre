@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Staff sign-up | The Dealer Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Archivo:wdth,wght@125,800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(243,0,0,.22),transparent 70%),#050505;color:#fff;font-family:"Work Sans",Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.c{width:100%;max-width:440px;background:#0f0f0f;border:1px solid #262626;border-radius:14px;padding:30px 26px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.k{display:inline-flex;align-items:center;gap:8px;font-family:Archivo,Arial;font-stretch:125%;font-weight:800;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#F30000}
+.k i{width:8px;height:8px;border-radius:50%;background:#F30000}
+h1{font-family:Archivo,Arial;font-stretch:125%;font-weight:800;text-transform:uppercase;font-size:28px;line-height:1;margin:12px 0 8px}
+p.s{color:#a3a3a3;font-size:15px;margin:0 0 22px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:#d4d4d4}
+input{width:100%;height:46px;border-radius:8px;border:1px solid #2c2c2c;background:#151515;color:#fff;font:inherit;font-size:16px;padding:0 14px;margin:0 0 14px}
+input:focus{outline:none;border-color:#F30000}
+button{width:100%;height:52px;border:0;border-radius:8px;background:#F30000;color:#fff;font-family:Archivo,Arial;font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:1px;font-size:15px;cursor:pointer;margin-top:6px}
+button:disabled{opacity:.6;cursor:wait}
+.e{color:#ff6b6b;font-size:14px;min-height:20px;margin:10px 0 0}
+.f{color:#777;font-size:13px;margin:18px 0 0;text-align:center}.f a{color:#bbb}
+.ok{text-align:center}.ok b{display:block;font-size:46px;color:#22c55e}
+</style></head><body>
+<div class="c" id="w">
+  <span class="k"><i></i>Staff only</span>
+  <h1>Admin sign-up</h1>
+  <p class="s">Create your staff account for The Dealer Network. You'll be able to upload and manage stock, purchases and dealer chats.</p>
+  <form id="f" novalidate>
+    <label for="n">Full name</label><input id="n" autocomplete="name" required>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
+    <label for="ph">Mobile</label><input id="ph" type="tel" autocomplete="tel">
+    <label for="pw">Create a password</label><input id="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters" required>
+    <button id="go" type="submit">Create admin account</button>
+    <p class="e" id="er"></p>
+  </form>
+  <p class="f">Already have an account? <a href="../../portal/#signin">Sign in</a></p>
+</div>
+<script src="../../config.js?v=7"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const code=new URLSearchParams(location.hash.slice(1)).get('k')||'';
+if(code){try{sessionStorage.setItem('tdn-ak',code)}catch(e){};history.replaceState(null,'',location.pathname)}
+const K=code||(()=>{try{return sessionStorage.getItem('tdn-ak')||''}catch(e){return ''}})();
+if(!K){$('f').innerHTML='<p class="e">This sign-up link is incomplete. Ask your manager for the full staff link.</p>'}
+const APP=new URL('../../portal/',location.href).href;
+$('f').onsubmit=async e=>{e.preventDefault();const er=$('er');er.textContent='';
+  const n=$('n').value.trim(),em=$('em').value.trim(),pw=$('pw').value;
+  if(!n)return er.textContent='Enter your full name.';
+  if(!/^\S+@\S+\.\S+$/.test(em))return er.textContent='Enter a valid email.';
+  if(pw.length<8)return er.textContent='Password needs at least 8 characters.';
+  $('go').disabled=true;$('go').textContent='Creating…';
+  try{
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+    const c=createClient(window.PP_CONFIG.url,window.PP_CONFIG.key);
+    const {data,error}=await c.auth.signUp({email:em,password:pw,options:{emailRedirectTo:APP,data:{name:n,phone:$('ph').value.trim(),admin_code:K}}});
+    if(error)throw error;
+    try{sessionStorage.removeItem('tdn-ak')}catch(e){}
+    if(!data.session){const r=await c.auth.signInWithPassword({email:em,password:pw});if(!r.error){location.href=APP;return}}
+    else{location.href=APP;return}
+    $('w').innerHTML='<div class="ok"><b>&#10003;</b><h1>Account created</h1><p class="s">Check your email for a confirmation link, then sign in.</p><a href="'+APP+'#signin" style="color:#fff">Go to sign in</a></div>';
+  }catch(x){er.textContent=/registered|exists/i.test(x.message)?'That email already has an account. Sign in instead, then ask for admin access.':(x.message||'Something went wrong. Try again.');$('go').disabled=false;$('go').textContent='Create admin account'}
+};
+</script>
+</body></html>
