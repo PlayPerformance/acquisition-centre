@@ -432,7 +432,7 @@ function gate(){
         <button class="btn btn-red btn-block g-go" type="submit" id="gGo">${{in:'Sign in',up:'Request access',reset:'Send reset link',newpw:'Save password'}[m]} <span aria-hidden="true">→</span></button>
       </form>
       <p class="gswitch">${m==='in'?`New dealer? <a href="#" data-gm="up">Request access</a>`:m==='newpw'?'':`<a href="#" data-gm="in">Back to sign in</a>`}</p>
-      <p class="gswitch" style="margin-top:6px"><a href="join/">What is the Acquisition Centre? →</a></p>
+      <p class="gswitch" style="margin-top:6px"><a href="../join/">What is the Acquisition Centre? →</a></p>
       <p class="gfoot">Commercial in confidence. © Play Performance ${new Date().getFullYear()} · ${PHONE}</p>
     </div>
   </div>`;

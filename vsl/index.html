@@ -331,14 +331,14 @@ body{padding-bottom:84px}
             <button class="btn btn-red" type="submit" id="jGo">Unlock the stock →</button>
           </form>
           <div class="fnote"><span>Free to join</span><span>No obligation to buy</span><span>Dealers only</span></div>
-          <p class="fsw">Already have access? <a href="../#signin">Sign in</a></p>
+          <p class="fsw">Already have access? <a href="../portal/#signin">Sign in</a></p>
         </div>
       </div>
   </div>
 </section>
 </main>
 
-<footer><div class="wrap"><span>&copy; <span id="yr">2026</span> Play Performance &middot; Dealer Acquisition Centre</span><span><a href="../join/">Full details</a> &nbsp;&middot;&nbsp; <a href="../#signin">Dealer sign in</a> &nbsp;&middot;&nbsp; <a href="tel:1300088808">1300 08 88 08</a></span></div></footer>
+<footer><div class="wrap"><span>&copy; <span id="yr">2026</span> Play Performance &middot; Dealer Acquisition Centre</span><span><a href="../join/">Full details</a> &nbsp;&middot;&nbsp; <a href="../portal/#signin">Dealer sign in</a> &nbsp;&middot;&nbsp; <a href="tel:1300088808">1300 08 88 08</a></span></div></footer>
 <div class="mcta" id="mcta"><a class="btn btn-red" href="#join">Get free dealer access &rarr;</a></div>
 <div class="toast" id="toast">The walkthrough video is coming shortly. Grab access below in the meantime.</div>
 
@@ -365,7 +365,7 @@ addEventListener('scroll',onS,{passive:true});onS();
 // password toggle
 $('jEye').onclick=()=>{const i=$('jPw');i.type=i.type==='password'?'text':'password';$('jEye').textContent=i.type==='password'?'Show':'Hide'};
 // sign-up
-const APP=new URL('../',location.href).href;
+const APP=new URL('../portal/',location.href).href;
 let sb=null;
 const getSb=async()=>{if(sb)return sb;const C=window.PP_CONFIG||{};const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');sb=createClient(C.url,C.key,{auth:{persistSession:true}});return sb};
 getSb().catch(()=>{});
@@ -389,7 +389,7 @@ $('jf').onsubmit=async e=>{
     if(error)throw error;
     if(data.session){location.href=APP;return}
     const em=g('jEmail').replace(/[<>&"]/g,'');
-    $('fWrap').innerHTML=`<div class="done"><div class="big">✓</div><h2 class="hx">You're <span class="red">in.</span></h2><p>We've sent a confirmation link to <b>${em}</b>. Tap it, then sign in to see every car and every price.</p><a class="btn btn-red" href="../#signin" style="width:100%">Go to sign in →</a><p class="fsw" style="margin-top:14px">No email? Check your junk folder or call 1300 08 88 08.</p></div>`;
+    $('fWrap').innerHTML=`<div class="done"><div class="big">✓</div><h2 class="hx">You're <span class="red">in.</span></h2><p>We've sent a confirmation link to <b>${em}</b>. Tap it, then sign in to see every car and every price.</p><a class="btn btn-red" href="../portal/#signin" style="width:100%">Go to sign in →</a><p class="fsw" style="margin-top:14px">No email? Check your junk folder or call 1300 08 88 08.</p></div>`;
     $('join').scrollIntoView({block:'center'});
   }catch(x){const m=x?.message||'';fail(/already registered|already been registered/i.test(m)?'That email already has an account. Sign in instead.':/rate limit/i.test(m)?'Too many attempts. Please wait a few minutes and try again.':/password/i.test(m)?m:'Something went wrong. Please try again or call 1300 08 88 08.')}
 };
