@@ -50,6 +50,9 @@ const fTime=ms=>{if(!ms)return'';const d=new Date(ms);return fDate(ms)+', '+d.to
 const ago=ms=>{if(!ms)return'';const s=(Date.now()-ms)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'};
 const newId=()=>'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const img=id=>/^(https?:|\/|stock\/)/.test(id)?id:'stock/'+id;
+const timg=id=>{const u=img(id);return /\/storage\/v1\/object\/public\/photos\/[^/?]+\.jpg$/.test(u)&&!/\.t\.jpg$/.test(u)?u.replace(/\.jpg$/,'.t.jpg'):u};
+const tsrc=id=>`src="${timg(id)}" data-full="${img(id)}"`;
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset.full&&t.getAttribute('src')!==t.dataset.full)t.src=t.dataset.full},true);
 const RETAIL_MARKUP=1.25;
 const retail=v=>Number(v.price)>0?Math.round(Number(v.price)*RETAIL_MARKUP):0;
 const margin=v=>retail(v)-(Number(v.price)||0);
@@ -214,11 +217,11 @@ function vcard(v){
   const st=saleState(v),ph=v.photos||[],sv=S.saved.includes(v.id);
   const tag=st==='mine'?'<span class="tag mine">You bought this</span>':st==='sold'?'<span class="tag sold">Sold</span>':isNew(v)?'<span class="tag">New</span>':'';
   return `<div class="vcard ${st==='sold'?'is-sold':''}" data-go="v-${v.id}">
-    <div class="ph">${ph.length?`<img src="${img(ph[0])}" loading="lazy" alt="">`:'<div class="np">Photos coming soon</div>'}${tag}
+    <div class="ph">${ph.length?`<img ${tsrc(ph[0])} loading="lazy" alt="">`:'<div class="np">Photos coming soon</div>'}${tag}
       <button class="heart ${sv?'on':''}" data-save="${v.id}" aria-label="Save">${sv?I.heartF:I.heart}</button>
       ${ph.length>1?`<span class="pcount">1/${ph.length}</span>`:''}</div>
     <div class="bd"><div class="row1"><div style="min-width:0"><div class="t1">${esc(vName(v))}</div>${vSub(v)?`<div class="t2">${esc(vSub(v))}</div>`:''}</div><div style="text-align:right;flex:none"><div class="plbl">Wholesale</div><div class="price">${money(v.price)||'POA'}</div></div></div>${priceSub(v,'psub card-psub')}
-      <div class="facts">${[km(v.odometer),v.transmission,v.fuelType,v.bodyType].filter(Boolean).map(f=>`<span>${esc(f)}</span>`).join('')}</div></div></div>`;
+      <div class="facts">${[v.location&&('📍 '+v.location),km(v.odometer),v.transmission,v.fuelType,v.bodyType].filter(Boolean).map(f=>`<span>${esc(f)}</span>`).join('')}</div></div></div>`;
 }
 function listPage(which){
   const avail=S.vehicles.filter(v=>saleState(v)==='available');
@@ -240,7 +243,7 @@ function listPage(which){
 /* ================= Buyer: vehicle ================= */
 function galleryHtml(v,id='gal'){
   const ph=v.photos||[];
-  return `<div class="gal" id="${id}">${ph.length?ph.map((p,i)=>`<img src="${img(p)}" alt="Photo ${i+1}" ${i>1?'loading="lazy"':''} draggable="false">`).join(''):'<div class="np">Photos coming soon</div>'}</div>`;
+  return `<div class="gal" id="${id}">${ph.length?ph.map((p,i)=>`<img src="${img(p)}" alt="Photo ${i+1}" ${i>0?'loading="lazy" decoding="async"':'fetchpriority="high"'} draggable="false">`).join(''):'<div class="np">Photos coming soon</div>'}</div>`;
 }
 function vehiclePage(id){
   const v=S.vehicles.find(x=>x.id===id);
@@ -252,19 +255,19 @@ function vehiclePage(id){
   const acc=Object.keys(FIELDS).map((k,i)=>{const rr=FIELDS[k].filter(([f])=>String(v[f]??'').trim()!=='');if(!rr.length)return'';
     return `<details class="acc" ${i===0?'open':''}><summary>${SECT[k]}</summary><div class="kv">${rr.map(([f,l])=>`<div class="r"><span>${esc(l)}</span><span>${esc(v[f])}</span></div>`).join('')}</div></details>`}).join('');
   let status='';
-  if(st==='mine')status=`<div class="okbox"><b class="big">It's yours!</b>You bought this car for <b>${money(p?.price||v.price)}</b> on ${fTime(p?.at||S.claims[v.id]?.at)}.<div style="margin-top:10px;font-weight:700;color:#fff">What happens next</div><ol class="steps"><li>We'll call you within 1 business day.</li><li>We arrange payment with you.</li><li>We organise ${p?.delivery==='Delivery'?'delivery to '+esc(p.location||'you'):'your pickup'}.</li></ol><button class="btn btn-red btn-block" data-go="track-${v.id}" style="margin-top:12px">${I.truck.replace('<svg','<svg width="20" height="20"')} Track my car</button><div class="note" style="margin-top:8px">Need us sooner? Call ${PHONE}.</div></div>`;
+  if(st==='mine')status=`<div class="okbox"><b class="big">It's yours!</b>You bought this car for <b>${money(p?.price||v.price)}</b> on ${fTime(p?.at||S.claims[v.id]?.at)}.<div style="margin-top:10px;font-weight:700;color:#fff">What happens next</div><ol class="steps"><li>We'll call you within 1 business day.</li><li>We arrange payment with you.</li><li>We organise delivery to ${esc(p?.location||'you')}.</li></ol><button class="btn btn-red btn-block" data-go="track-${v.id}" style="margin-top:12px">${I.truck.replace('<svg','<svg width="20" height="20"')} Track my car</button><div class="note" style="margin-top:8px">Need us sooner? Call ${PHONE}.</div></div>`;
   else if(st==='sold')status=`<div class="okbox red"><b class="big">Sold</b>Someone else bought this one first.</div>`;
   else if(st==='draft')status=`<div class="banner">Hidden from buyers (admin preview).</div>`;
   const buyBtn=`<button class="btn btn-red btn-block" data-act="buy" data-id="${v.id}" ${v.price?'':'disabled'}>Buy now</button>`;
   const actions=`<div class="actrow">${true?`<button class="btn btn-line" data-save="${v.id}">${sv?I.heartF.replace('<svg','<svg width="20" height="20" style="color:var(--red)"'):I.heart.replace('<svg','<svg width="20" height="20"')} ${sv?'Saved':'Save'}</button>`:''}<button class="btn btn-line" data-act="share" data-id="${v.id}">${I.share.replace('<svg','<svg width="20" height="20"')} Share</button></div>`;
-  const buybox=`<div class="card buybox">${st==='available'?`<div class="pl">Wholesale price</div><span class="price" style="margin-bottom:6px">${money(v.price)||'POA'}</span>${priceSub(v,'psub big')}<div style="height:14px"></div>${buyBtn}<p class="note" style="margin:12px 0 0">You'll confirm on the next screen. We then call you to arrange payment and pickup or delivery.</p>`:st==='mine'?'<b class="h-x">Yours</b>':'<b class="h-x">Sold</b>'}${actions}</div>`;
+  const buybox=`<div class="card buybox">${st==='available'?`<div class="pl">Wholesale price</div><span class="price" style="margin-bottom:6px">${money(v.price)||'POA'}</span>${priceSub(v,'psub big')}<div style="height:14px"></div>${buyBtn}<p class="note" style="margin:12px 0 0">You'll confirm on the next screen. We then call you to arrange payment and delivery.</p>`:st==='mine'?'<b class="h-x">Yours</b>':'<b class="h-x">Sold</b>'}${actions}</div>`;
   const bar=st==='available'?`<div class="buybar"><div class="p"><small>Wholesale</small><span class="price">${money(v.price)||'POA'}</span>${Number(v.price)>0?`<small class="rt">Retail ${money(retail(v))}</small>`:''}</div><button class="btn btn-red" data-act="buy" data-id="${v.id}" ${v.price?'':'disabled'}>Buy now</button></div>`:'';
   return `<div class="vgrid"><div>
     <div class="vhero">${galleryHtml(v)}
       <button class="back-fab" data-act="back" aria-label="Back">←</button>
       ${ph.length?`<button class="gfull" data-act="full" aria-label="Full screen">${I.expand}</button><span class="gcount" id="gcount">1 / ${ph.length}</span>`:''}
       ${ph.length>1?'<button class="garr l" data-act="gprev">‹</button><button class="garr r" data-act="gnext">›</button>':''}</div>
-    ${ph.length>1?`<div class="thumbs" id="thumbs">${ph.map((p,i)=>`<img src="${img(p)}" data-gi="${i}" class="${i?'':'on'}" loading="lazy" alt="">`).join('')}</div>`:''}
+    ${ph.length>1?`<div class="thumbs" id="thumbs">${ph.map((p,i)=>`<img ${tsrc(p)} data-gi="${i}" class="${i?'':'on'}" loading="lazy" alt="">`).join('')}</div>`:''}
     <div class="vhead"><h1 class="h-x">${esc(vName(v))}</h1><div class="sub">${esc([vSub(v),v.colour].filter(Boolean).join(' · '))}</div>
       ${st==='available'?`<div class="pl">Wholesale price</div><span class="price">${money(v.price)||'POA'}</span>${priceSub(v,'psub big')}`:''}</div>
     ${status}
@@ -275,6 +278,8 @@ function vehiclePage(id){
       <div class="ks">${I.body}<div><small>Body</small><b>${esc(v.bodyType||'—')}</b></div></div>
       <div class="ks">${I.eng}<div><small>Engine</small><b>${esc(v.engineSize||v.fuelType||'—')}</b></div></div>
     </div>
+    ${v.location?`<div class="card sect"><h3 class="h-x" style="font-size:18px;margin:0 0 10px">Location</h3>${mapBox(v)}<p class="note" style="margin:8px 0 0">Approximate area. We deliver it to you.</p></div>`:''}
+    ${(v.reports||[]).length?`<div class="card sect"><h3 class="h-x" style="font-size:18px;margin:0 0 10px">Mechanical <span class="red">report</span></h3>${v.reports.map((r,i)=>r.type==='image'?`<a href="${esc(r.url)}" target="_blank" rel="noopener" class="repimg"><img src="${esc(r.url)}" loading="lazy" alt="Mechanical report page ${i+1}"></a>`:`<a class="btn btn-line btn-block" href="${esc(r.url)}" target="_blank" rel="noopener">📄 ${esc(r.name||'Open mechanical report')}</a>`).join('')}</div>`:''}
     ${hl.length?`<div class="card hl"><h3 class="h-x">Highlights</h3><ul>${hl.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`:''}
     ${acc}
     <div class="mobile-actions">${actions}</div>
@@ -289,17 +294,15 @@ async function buyNow(id){
   if(saleState(v)!=='available'){toast('This car is no longer available.');return}
   const ph=(v.photos||[])[0];
   const res=await sheet(`<h3 class="h-x">Confirm <span class="red">purchase</span></h3>
-    <div class="car">${ph?`<img src="${img(ph)}" alt="">`:''}<div><b>${esc(vName(v))}</b><span class="price">${money(v.price)}</span><div class="psub" style="margin-top:2px">Wholesale · projected retail ${money(retail(v))}</div></div></div>
-    <div class="fg"><span class="lbl">Pickup or delivery?</span><div class="opt"><label><input type="radio" name="del" value="Pickup" checked><span>Pickup</span></label><label><input type="radio" name="del" value="Delivery"><span>Delivery</span></label></div></div>
-    <div class="fg" id="locW" style="display:none"><label class="lbl" for="bLoc">Deliver to (suburb, state)</label><input id="bLoc" class="inp" placeholder="e.g. Parramatta NSW" autocomplete="address-level2"></div>
+    <div class="car">${ph?`<img ${tsrc(ph)} alt="">`:''}<div><b>${esc(vName(v))}</b><span class="price">${money(v.price)}</span><div class="psub" style="margin-top:2px">Wholesale · projected retail ${money(retail(v))}</div></div></div>
+    <div class="fg" id="locW"><label class="lbl" for="bLoc">Deliver to (suburb, state)<span class="req">*</span></label><input id="bLoc" class="inp" placeholder="e.g. Parramatta NSW" autocomplete="address-level2"></div>
     <div class="fg"><label class="lbl" for="bCom">Anything we should know? <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="bCom" class="inp" rows="2" placeholder="Best time to call, finance, trade-in…"></textarea></div>
     <label class="check"><input type="checkbox" id="bOk"><span>I'm committing to buy this car for <b>${money(v.price)}</b>. Play Performance will call me to arrange payment.</span></label>
     <div class="err" id="bErr"></div>
     <div class="row"><button class="btn btn-line" data-m="">Cancel</button><button class="btn btn-red" id="bGo">Confirm</button></div>`,
     (s,close)=>{
-      s.querySelectorAll('input[name=del]').forEach(r=>r.onchange=()=>{s.querySelector('#locW').style.display=s.querySelector('input[name=del]:checked').value==='Delivery'?'block':'none'});
-      s.querySelector('#bGo').onclick=()=>{if(!s.querySelector('#bOk').checked){s.querySelector('#bErr').textContent='Tick the box to confirm.';return}
-        close({delivery:s.querySelector('input[name=del]:checked').value,location:s.querySelector('#bLoc').value.trim(),comments:s.querySelector('#bCom').value.trim()})};
+      s.querySelector('#bGo').onclick=()=>{if(!s.querySelector('#bLoc').value.trim()){s.querySelector('#bErr').textContent='Tell us where to deliver it.';s.querySelector('#bLoc').focus();return}if(!s.querySelector('#bOk').checked){s.querySelector('#bErr').textContent='Tick the box to confirm.';return}
+        close({delivery:'Delivery',location:s.querySelector('#bLoc').value.trim(),comments:s.querySelector('#bCom').value.trim()})};
     });
   if(!res||typeof res!=='object')return;
   S.busy=true;toast('Securing your car…');
@@ -332,8 +335,8 @@ function routeSvg(stage,pick,dest){
   </svg><div class="ends"><div><b>Play Performance</b>Queensland</div><div><b>${pick?'Pickup':'Delivery'}</b>${esc(pick?'Our yard':(dest||'Your address'))}</div></div></div>`;
 }
 function trackCard(v,p,full){
-  const pick=p?.delivery!=='Delivery', t=trackOf(v,p,S.claims[v.id]?.at), ph=(v.photos||[])[0];
-  const head=`<div class="trk-head">${ph?`<img src="${img(ph)}" alt="">`:''}<div style="min-width:0"><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.5px;font-weight:700">${esc(vName(v))}</div><div class="trk-status" style="color:${t.stage>=5?'var(--green)':'#fff'}">${esc(stLabel(t.stage,pick))}</div><div class="trk-sub">${esc(stDesc(t.stage,pick))}</div></div></div>`;
+  const pick=false, t=trackOf(v,p,S.claims[v.id]?.at), ph=(v.photos||[])[0];
+  const head=`<div class="trk-head">${ph?`<img ${tsrc(ph)} alt="">`:''}<div style="min-width:0"><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.5px;font-weight:700">${esc(vName(v))}</div><div class="trk-status" style="color:${t.stage>=5?'var(--green)':'#fff'}">${esc(stLabel(t.stage,pick))}</div><div class="trk-sub">${esc(stDesc(t.stage,pick))}</div></div></div>`;
   if(!full)return `<div class="card trk" data-go="track-${v.id}" style="cursor:pointer">${head}${routeSvg(t.stage,pick,p?.location)}<div class="btn btn-line btn-block btn-sm">View tracking</div></div>`;
   const facts=[];
   if(t.location)facts.push(`<div><small>Current location</small>📍 ${esc(t.location)}</div>`);
@@ -489,7 +492,7 @@ function ensureMsgs(uid){
   },()=>{S.msgsLoaded=true;soft()});
 }
 function stopMsgs(){if(S.msgUnsub){try{S.msgUnsub()}catch(e){}}S.msgUnsub=null;S.msgFor=null}
-function carRef(id){const v=S.vehicles.find(x=>x.id===id);if(!v)return'';const ph=(v.photos||[])[0];return `<div class="carref" data-go="${S.isAdmin?'admin-v-':'v-'}${v.id}">${ph?`<img src="${img(ph)}" alt="">`:''}<span>${esc(vName(v))}<br><span style="opacity:.8;font-weight:500">${money(v.price)}</span></span></div>`}
+function carRef(id){const v=S.vehicles.find(x=>x.id===id);if(!v)return'';const ph=(v.photos||[])[0];return `<div class="carref" data-go="${S.isAdmin?'admin-v-':'v-'}${v.id}">${ph?`<img ${tsrc(ph)} alt="">`:''}<span>${esc(vName(v))}<br><span style="opacity:.8;font-weight:500">${money(v.price)}</span></span></div>`}
 function msgsHtml(uid){
   if(!S.msgsLoaded||S.msgFor!==uid)return '<div class="note" style="text-align:center;padding:20px">Loading…</div>';
   const mineSide=S.isAdmin?'pp':'buyer';let last='';
@@ -501,7 +504,7 @@ function chatPage(uid){
   if(!uid)return `<div class="card empty">Sign in to message the Play Performance team.<br><br><button class="btn btn-red" data-act="signin">Sign in</button></div>`;
   const isA=S.isAdmin;const p=isA?(S.profiles[uid]||{}):{};
   const bought=isA?Object.entries(S.claims).filter(([vid,c])=>c.buyer===uid).map(([vid])=>vid):[];
-  const quick=isA?['Thanks! We\'ll call you shortly.','Payment received, thank you.','Your car is on its way 🚚','Ready for pickup!']:['Is this still available?','Can I get finance?','Do you deliver to my area?','Can I book an inspection?'];
+  const quick=isA?['Thanks! We\'ll call you shortly.','Payment received, thank you.','Your car is on its way 🚚','Delivery booked for tomorrow.']:['Is this still available?','Can I get finance?','Do you deliver to my area?','Can I book an inspection?'];
   const about=S.chatCar?S.vehicles.find(x=>x.id===S.chatCar):null;
   return `${isA?'<button class="btn btn-line btn-sm" data-go="chat" style="margin-bottom:10px">← Inbox</button>':''}
   <div class="chat-h"><div class="av">${isA?esc(inits(p.name||p.email||'?')):'PP'}</div><div><b>${isA?esc(p.name||'Buyer'):'Play Performance'}</b><small>${isA?esc([p.dealership&&(p.dealership+(p.licence?' (Lic '+p.licence+')':'')),p.phone,p.email,[p.suburb,p.state].filter(Boolean).join(' ')].filter(Boolean).join(' · ')):'Sales team · usually replies within the hour'}</small></div></div>
@@ -550,7 +553,7 @@ function adminList(){
   <div class="search">${I.search}<input id="aq" class="inp" type="search" placeholder="Search car, rego, VIN or buyer" value="${esc(S.aQ)}" autocomplete="off"></div>
   <div class="chips">${f('available',`Live (${c.available})`)}${f('sold',`Sold (${c.sold})`)}${f('draft',`Drafts (${c.draft})`)}${f('all','All')}</div>
   ${!S.loaded?'<div class="skel" style="height:120px"></div>':!r.length?`<div class="card empty">${S.vehicles.length?'Nothing here.':'No cars yet.<br><br><button class="btn btn-red" data-go="admin-new">+ Add your first car</button>'}</div>`:
-  `<div class="alist">${r.map(v=>{const s=adminState(v),cl=S.claims[v.id],ph=(v.photos||[])[0];return `<div class="card arow" data-go="admin-v-${v.id}">${ph?`<img src="${img(ph)}" loading="lazy" alt="">`:'<div class="nimg"></div>'}
+  `<div class="alist">${r.map(v=>{const s=adminState(v),cl=S.claims[v.id],ph=(v.photos||[])[0];return `<div class="card arow" data-go="admin-v-${v.id}">${ph?`<img ${tsrc(ph)} loading="lazy" alt="">`:'<div class="nimg"></div>'}
     <div class="mid"><div class="t1">${esc(vName(v))}</div><div class="t2">${s==='sold'?(cl?.buyer?'Sold to '+esc(bName(cl.buyer)):'Sold elsewhere'):esc([v.rego,km(v.odometer)].filter(Boolean).join(' · ')||vSub(v))}</div><div style="margin-top:6px;display:flex;gap:8px;align-items:center">${chip(s)}<span class="price">${money(v.price)||'No price'}</span></div></div>
     ${s==='available'?`<button class="lk" data-act="share" data-id="${v.id}" aria-label="Send link">${I.link}</button>`:''}</div>`}).join('')}</div>`}`;
 }
@@ -579,7 +582,7 @@ function adminVehicle(id){
   profiles([cl?.buyer,...att.map(a=>a.buyer)]);
   const pr=cl?.buyer?(S.profiles[cl.buyer]||{}):{},win=cl?.buyer?att.find(a=>a.buyer===cl.buyer):null,ph=(v.photos||[])[0];
   const statusCard=s==='sold'?`<div class="card sect"><h2 class="h-x">Sold${cl?.buyer?' to <span class="red">'+esc(pr.name||'buyer')+'</span>':' <span class="red">elsewhere</span>'}</h2>
-      ${cl?.buyer?`<p class="sub">${fTime(cl.at)} · ${money(cl.price||v.price)}</p><div class="kgrid"><div><small>Buyer</small>${esc(pr.name||'—')}</div><div><small>Email</small>${esc(pr.email||'—')}</div><div><small>Mobile</small>${esc(pr.phone||'—')}</div><div><small>Dealership</small>${esc([pr.dealership,pr.licence&&('Lic '+pr.licence)].filter(Boolean).join(' · ')||'—')}</div><div><small>Pickup / delivery</small>${esc(win?.delivery||'—')}${win?.location?' · '+esc(win.location):''}</div><div><small>Notes</small>${esc(win?.comments||'—')}</div></div>
+      ${cl?.buyer?`<p class="sub">${fTime(cl.at)} · ${money(cl.price||v.price)}</p><div class="kgrid"><div><small>Stock no.</small>${esc(v.stockNo||'—')}</div><div><small>Buyer</small>${esc(pr.name||'—')}</div><div><small>Email</small>${esc(pr.email||'—')}</div><div><small>Mobile</small>${esc(pr.phone||'—')}</div><div><small>Dealership</small>${esc([pr.dealership,pr.licence&&('Lic '+pr.licence)].filter(Boolean).join(' · ')||'—')}</div><div><small>Deliver to</small>${esc(win?.location||'—')}</div><div><small>Notes</small>${esc(win?.comments||'—')}</div></div>
       ${pr.email?`<div class="actrow"><button class="btn btn-line" data-copy="${esc(pr.email)}">Copy email</button></div>`:''}`:`<p class="sub">${fDate(v.soldAt)}${v.soldNote?' · '+esc(v.soldNote):''}</p>`}
       <button class="btn btn-line danger btn-block" data-act="release" data-id="${id}">Release sale (back on sale)</button></div>`
     :s==='available'?`<div class="card sect"><h2 class="h-x">Live <span class="red">for sale</span></h2><p class="sub">Buyers can buy this now for <b style="color:#fff">${money(v.price)||'— (set a price!)'}</b>.</p>
@@ -587,7 +590,7 @@ function adminVehicle(id){
       <div class="linkbox" style="margin-top:10px"><input class="inp" readonly value="${esc(link(id))}"><button class="btn btn-line btn-sm" data-act="copyLink" data-id="${id}">Copy</button></div></div>`
     :`<div class="card sect"><h2 class="h-x">Draft</h2><p class="sub">Buyers can't see this car yet.</p><button class="btn btn-red btn-block" data-act="publish" data-id="${id}">Publish now</button></div>`;
   const attCard=att.length?`<div class="card sect"><h2 class="h-x">Buy now <span class="red">taps</span></h2><p class="sub">In order. First one wins.</p>${att.map(a=>{const p=S.profiles[a.buyer]||{},w=cl?.buyer===a.buyer;return `<div class="attempt"><div class="top2"><b>${esc(p.name||'Buyer')}</b>${w?'<span class="chip">Won</span>':`<span class="chip draft">${a.result==='busy'?'Clashed':'Too late'}</span>`}</div><div class="muted" style="margin-top:3px">${fTime(a.at)}${p.email?' · '+esc(p.email):''}</div>${a.delivery?`<div style="margin-top:4px">${esc(a.delivery)}${a.location?' · '+esc(a.location):''}</div>`:''}${a.comments?`<div class="muted" style="margin-top:4px;white-space:pre-wrap">“${esc(a.comments)}”</div>`:''}</div>`}).join('')}</div>`:'';
-  const pick=(win?.delivery||'Pickup')!=='Delivery', t=trackOf(v,win,cl?.at);
+  const pick=false, t=trackOf(v,win,cl?.at);
   const trackCardAdmin=s==='sold'&&cl?.buyer?`<div class="card sect"><h2 class="h-x">Delivery <span class="red">tracking</span></h2><p class="sub">${esc(pr.name||'The buyer')} sees this on their Track tab. Now: <b style="color:#fff">${esc(stLabel(t.stage,pick))}</b></p>
     <div class="stagepick">${STAGES.map((x,i)=>`<button class="${t.stage===i?'on':''}" data-stage="${i}">${i+1}. ${esc(stLabel(i,pick))}</button>`).join('')}</div>
     <div class="form1">
@@ -600,7 +603,7 @@ function adminVehicle(id){
       <button class="btn btn-line btn-block btn-sm" data-go="track-${id}">Preview what the buyer sees</button>
     </div></div>`:'';
   return `<button class="btn btn-line btn-sm" data-go="admin" style="margin-bottom:12px">← Admin</button>
-  <div class="card review">${ph?`<img src="${img(ph)}" alt="">`:''}<div style="min-width:0"><div class="h-x" style="font-size:16px;line-height:1.25">${esc(vName(v))}</div><div class="muted" style="font-size:13px;margin-top:4px">${esc([vSub(v),v.rego].filter(Boolean).join(' · '))}</div><div style="margin-top:8px;display:flex;gap:8px;align-items:center">${chip(s)}<span class="price" style="font-size:18px">${money(v.price)||'No price'}</span></div></div></div>
+  <div class="card review">${ph?`<img ${tsrc(ph)} alt="">`:''}<div style="min-width:0"><div class="h-x" style="font-size:16px;line-height:1.25">${esc(vName(v))}</div><div class="muted" style="font-size:13px;margin-top:4px">${esc([vSub(v),v.rego].filter(Boolean).join(' · '))}</div><div style="margin-top:8px;display:flex;gap:8px;align-items:center">${chip(s)}<span class="price" style="font-size:18px">${money(v.price)||'No price'}</span></div></div></div>
   <div class="adm2"><div>${statusCard}${trackCardAdmin}${attCard}</div><div>
   <div class="card sect"><h2 class="h-x">Manage</h2><div class="agrid">
     <button class="btn btn-line" data-go="admin-edit-${id}">Edit</button>
@@ -612,7 +615,18 @@ function adminVehicle(id){
 }
 
 /* ================= Admin: wizard ================= */
-function blank(){const d={photos:[],odometer:'',price:'',highlights:'',status:'available'};ALL.forEach(([k])=>d[k]='');return d}
+const mapSrc=(lat,lng,z=.06)=>`https://www.openstreetmap.org/export/embed.html?bbox=${(+lng-z).toFixed(4)},${(+lat-z*.75).toFixed(4)},${(+lng+z).toFixed(4)},${(+lat+z*.75).toFixed(4)}&layer=mapnik`;
+function mapBox(v,h=220){if(!v.location)return'';const has=v.lat!==''&&v.lat!=null&&v.lng!==''&&v.lng!=null;
+  return `<div class="mapbox">${has?`<iframe title="Approximate location" src="${mapSrc(v.lat,v.lng)}" style="height:${h}px" loading="lazy" referrerpolicy="no-referrer"></iframe><span class="mapring"></span>`:''}<div class="mapcap">📍 <b>${esc(v.location)}</b><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.location+', Australia')}" target="_blank" rel="noopener">Open map</a></div></div>`}
+function locPreview(d){if(!String(d.location||'').trim())return'';if(d._geo==='busy')return'<p class="note">Finding it on the map…</p>';if(d._geo==='miss')return'<p class="note" style="color:#f59e0b">Couldn\'t find that on the map. Try "Suburb STATE" or a postcode.</p>';return mapBox(d,160)}
+let geoT;async function geocode(){const d=S.draft;if(!d)return;const q=String(d.location||'').trim();const el=()=>document.getElementById('locPrev');
+  if(!q){d.lat='';d.lng='';if(el())el().innerHTML='';return}
+  d._geo='busy';if(el())el().innerHTML=locPreview(d);
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=au&q='+encodeURIComponent(q),{headers:{'Accept-Language':'en-AU'}});const j=await r.json();
+    if(S.draft!==d||String(d.location||'').trim()!==q)return;
+    if(j&&j[0]){d.lat=(+j[0].lat).toFixed(3);d.lng=(+j[0].lon).toFixed(3);d._geo=''}else{d.lat='';d.lng='';d._geo='miss'}}catch(e){d._geo=''}
+  persist();if(el())el().innerHTML=locPreview(d)}
+function blank(){const d={photos:[],reports:[],odometer:'',price:'',highlights:'',status:'available',stockNo:'',location:'',lat:'',lng:''};ALL.forEach(([k])=>d[k]='');return d}
 const fld=k=>ALL.find(f=>f[0]===k);
 function input([k,label,type,opt],req){
   const val=S.draft[k]??'',id='f_'+k;let el;
@@ -630,11 +644,16 @@ function wizard(id){
   let body='';
   if(st===1)body=`<h1 class="page-h h-x">Photos</h1><p class="page-sub">Snap the car or pick from your camera roll. First photo is the cover. Tap a photo to move or remove it.</p>
     ${S.assets?`<div class="cap"><label class="cam">${I.cam}Take photo<input type="file" accept="image/*" capture="environment" id="camIn"></label><label class="upl">${I.pics}Choose photos<input type="file" accept="image/*" multiple id="uplIn"></label></div>`:'<div class="banner">Photo uploads need Editor access on this page.</div>'}
-    <div class="pgrid" id="pgrid">${pgrid()}</div><div id="ptools">${ptools()}</div>`;
+    <div class="pgrid" id="pgrid">${pgrid()}</div><div id="ptools">${ptools()}</div>
+    <h2 class="h-x" style="font-size:20px;margin:28px 0 6px">Mechanical <span class="red">report</span></h2><p class="page-sub" style="margin-bottom:12px">Snap the report or attach the PDF. Buyers can open it on the listing.</p>
+    ${S.assets?`<div class="cap"><label class="cam">${I.cam}Photo of report<input type="file" accept="image/*" capture="environment" id="repCam"></label><label class="upl">${I.pics}Attach file (PDF or image)<input type="file" accept="application/pdf,image/*" multiple id="repUp"></label></div>`:''}
+    <div id="replist">${replist()}</div>`;
   if(st===2)body=`<h1 class="page-h h-x">Price <span class="red">& basics</span></h1><p class="page-sub">The essentials buyers see first.</p>
     <datalist id="makes">${makes.map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
     <div class="form1">
       <div><label class="lbl" for="f_price">Wholesale price ($)<span class="req">*</span></label><input id="f_price" class="inp" data-d="price" type="number" inputmode="numeric" placeholder="e.g. 42000" value="${esc(d.price)}" style="font-size:22px;font-weight:700"><div class="psub" id="retailPrev" style="margin-top:6px">${Number(d.price)>0?`Projected retail <b>${money(retail(d))}</b> · margin <b class="grn">+${money(margin(d))}</b>`:"Buyers see projected retail at +25%."}</div></div>
+      <div class="two"><div><label class="lbl" for="f_stockNo">Stock number</label><input id="f_stockNo" class="inp" data-d="stockNo" placeholder="e.g. PP67281" value="${esc(d.stockNo||'')}" autocapitalize="characters" style="text-transform:uppercase"></div><div></div></div>
+      <div><label class="lbl" for="f_location">Where is the car?<span class="req">*</span></label><input id="f_location" class="inp" data-d="location" placeholder="Suburb and state, e.g. Burleigh Heads QLD" autocomplete="off" value="${esc(d.location||'')}"><div id="locPrev" class="locprev">${locPreview(d)}</div></div>
       <div class="two">${input(fld('year'),1)}<div><label class="lbl" for="f_odometer">Odometer (km)</label><input id="f_odometer" class="inp" data-d="odometer" type="number" inputmode="numeric" value="${esc(d.odometer)}"></div></div>
       <div class="two">${input(fld('make'),1)}${input(fld('model'),1)}</div>
       <div class="two">${input(fld('badge'))}${input(fld('series'))}</div>
@@ -649,7 +668,7 @@ function wizard(id){
   if(st===4){const miss=[];if(!(d.photos||[]).length)miss.push('No photos');if(!(Number(d.price)>0))miss.push('No price');if(!d.year||!d.make||!d.model)miss.push('Year, make or model missing');
     const ph=(d.photos||[])[0];
     body=`<h1 class="page-h h-x">Review</h1><p class="page-sub">Check it over, then publish.</p>
-    <div class="card review">${ph?`<img src="${img(ph)}" alt="">`:''}<div><div class="h-x" style="font-size:16px">${esc(vName(d))}</div><div class="muted" style="font-size:13px;margin-top:4px">${esc([vSub(d),km(d.odometer)].filter(Boolean).join(' · '))}</div><div class="price" style="font-size:22px;margin-top:6px">${money(d.price)||'No price'}</div></div></div>
+    <div class="card review">${ph?`<img ${tsrc(ph)} alt="">`:''}<div><div class="h-x" style="font-size:16px">${esc(vName(d))}</div><div class="muted" style="font-size:13px;margin-top:4px">${esc([vSub(d),km(d.odometer)].filter(Boolean).join(' · '))}</div><div class="price" style="font-size:22px;margin-top:6px">${money(d.price)||'No price'}</div></div></div>
     <div class="card sect"><ul class="checklist">
       <li class="${(d.photos||[]).length?'':'no'}">${(d.photos||[]).length} photos</li>
       <li class="${Number(d.price)>0?'':'no'}">Price ${money(d.price)||'not set'}</li>
@@ -667,25 +686,30 @@ function wizard(id){
     <div class="wz-bar"><div class="in">${st>1?'<button class="btn btn-line" data-act="prev">Back</button>':''}
       ${st<4?`<button class="btn btn-red" data-act="next">${st===1&&!(d.photos||[]).length?'Skip photos for now':'Next'}</button>`:`<button class="btn btn-red" data-act="publish-wz">${live?'Save changes':'Publish'}</button>`}</div></div>`;
 }
-function pgrid(){const d=S.draft;let h=(d.photos||[]).map((p,i)=>`<div class="pt ${S.selPhoto===i?'sel':''}" data-pi="${i}"><img src="${img(p)}" alt="">${i===0?'<span class="cover">Cover</span>':''}<span class="n">${i+1}</span></div>`).join('');
+function replist(){const r=S.draft.reports||[];let h=r.map((x,i)=>`<div class="repi"><a href="${esc(x.url)}" target="_blank" rel="noopener">${x.type==='pdf'?'📄':'🖼️'} ${esc(x.name||('Report '+(i+1)))}</a><button class="btn btn-line btn-sm danger" data-repdel="${i}">Remove</button></div>`).join('');
+  for(let i=0;i<(S.repUp||0);i++)h+='<div class="repi muted">Uploading…</div>';return h||'<p class="note" style="margin:0">No report attached yet.</p>'}
+function refreshRep(){const g=document.getElementById('replist');if(g)g.innerHTML=replist();persist()}
+async function addReports(fs){fs=[...fs];if(!fs.length||!S.assets)return;S.draft.reports=S.draft.reports||[];S.repUp=(S.repUp||0)+fs.length;refreshRep();
+  for(const f of fs){try{const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);const r=pdf?await S.assets.uploadFile(f,'pdf','application/pdf'):await S.assets.uploadFile(await compress(f,2400,.86),'jpg','image/jpeg');S.draft.reports.push({url:r.id,type:pdf?'pdf':'image',name:pdf?(f.name||'Mechanical report.pdf'):'Mechanical report photo '+(S.draft.reports.filter(x=>x.type==='image').length+1)})}catch(e){toast('The report could not be uploaded')}S.repUp--;refreshRep()}}
+function pgrid(){const d=S.draft;let h=(d.photos||[]).map((p,i)=>`<div class="pt ${S.selPhoto===i?'sel':''}" data-pi="${i}"><img ${tsrc(p)} alt="">${i===0?'<span class="cover">Cover</span>':''}<span class="n">${i+1}</span></div>`).join('');
   for(let i=0;i<S.uploading;i++)h+='<div class="pt loading">Uploading…</div>';return h||'<p class="note" style="grid-column:1/-1;margin:0">No photos yet.</p>'}
 function ptools(){const i=S.selPhoto,n=(S.draft.photos||[]).length;if(i<0||i>=n)return n>1?'<p class="note">Tap a photo to make it the cover, move it or remove it.</p>':'';
   return `<div class="ptools"><button class="btn btn-line btn-sm" data-ph="cover" ${i===0?'disabled':''}>★ Make cover</button><button class="btn btn-line btn-sm" data-ph="left" ${i===0?'disabled':''}>← Move</button><button class="btn btn-line btn-sm" data-ph="right" ${i===n-1?'disabled':''}>Move →</button><button class="btn btn-line btn-sm danger" data-ph="del">Remove</button></div>`}
 function refreshPh(){const g=document.getElementById('pgrid');if(g)g.innerHTML=pgrid();const t=document.getElementById('ptools');if(t)t.innerHTML=ptools();const nb=document.querySelector('[data-act=next]');if(nb&&S.step===1)nb.textContent=(S.draft.photos||[]).length?'Next':'Skip photos for now';persist()}
 let pT;function persist(){if(S.editingId)return;clearTimeout(pT);pT=setTimeout(()=>{const d={...S.draft};delete d._restored;LS.set('pp-draft-new',d)},300)}
-async function compress(f){try{const b=await createImageBitmap(f,{imageOrientation:'from-image'});let w=b.width,h=b.height;const r=Math.min(1,1800/Math.max(w,h));w=Math.round(w*r);h=Math.round(h*r);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0,w,h);return(await new Promise(res=>c.toBlob(res,'image/jpeg',.84)))||f}catch(e){return f}}
+async function compress(f,max=1800,q=.84){try{const b=await createImageBitmap(f,{imageOrientation:'from-image'});let w=b.width,h=b.height;const r=Math.min(1,max/Math.max(w,h));w=Math.round(w*r);h=Math.round(h*r);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0,w,h);return(await new Promise(res=>c.toBlob(res,'image/jpeg',q)))||f}catch(e){return f}}
 async function addFiles(fs){fs=[...fs].filter(f=>f.type.startsWith('image/')||/\.(heic|heif)$/i.test(f.name));if(!fs.length||!S.assets)return;S.uploading+=fs.length;refreshPh();
-  for(const f of fs){try{const r=await S.assets.upload(await compress(f));S.draft.photos.push(r.id)}catch(e){toast('A photo could not be uploaded')}S.uploading--;refreshPh()}}
+  for(const f of fs){try{const r=await S.assets.upload(await compress(f),await compress(f,640,.78));S.draft.photos.push(r.id)}catch(e){toast('A photo could not be uploaded')}S.uploading--;refreshPh()}}
 function wzCheck(step){const d=S.draft;
-  if(step===2){if(!(Number(d.price)>0))return['Add a Buy now price.','f_price'];if(!String(d.year).trim())return['Add the year.','f_year'];if(!String(d.make).trim())return['Add the make.','f_make'];if(!String(d.model).trim())return['Add the model.','f_model']}
+  if(step===2){if(!(Number(d.price)>0))return['Add a Buy now price.','f_price'];if(!String(d.location||'').trim())return['Add where the car is.','f_location'];if(!String(d.year).trim())return['Add the year.','f_year'];if(!String(d.make).trim())return['Add the make.','f_make'];if(!String(d.model).trim())return['Add the model.','f_model']}
   return null}
 async function saveCar(mode){
   const d=S.draft,err=document.getElementById('wzErr');
   if(S.uploading){err.textContent='Wait for photos to finish uploading.';return}
-  let c=null;if(!String(d.year).trim())c=['Add the year.','f_year'];else if(!String(d.make).trim())c=['Add the make.','f_make'];else if(!String(d.model).trim())c=['Add the model.','f_model'];else if(mode==='publish'&&!(Number(d.price)>0))c=['Add a Buy now price.','f_price'];
+  let c=null;if(!String(d.year).trim())c=['Add the year.','f_year'];else if(!String(d.make).trim())c=['Add the make.','f_make'];else if(!String(d.model).trim())c=['Add the model.','f_model'];else if(mode==='publish'&&!(Number(d.price)>0))c=['Add a Buy now price.','f_price'];else if(mode==='publish'&&!String(d.location||'').trim())c=['Add where the car is.','f_location'];
   if(c){S.step=2;render();window.scrollTo(0,0);setTimeout(()=>{const e=document.getElementById('wzErr');if(e)e.textContent=c[0];document.getElementById(c[1])?.focus()},30);return}
-  const id=S.editingId||newId(),b={...d};delete b._restored;
-  ['vin','rego'].forEach(k=>{if(b[k])b[k]=String(b[k]).toUpperCase().trim()});
+  const id=S.editingId||newId(),b={...d};delete b._restored;delete b._geo;
+  ['vin','rego','stockNo'].forEach(k=>{if(b[k])b[k]=String(b[k]).toUpperCase().trim()});
   const sold=b.status==='sold';
   if(mode==='draft'&&!sold)b.status='draft';
   if(mode==='publish'&&!sold){if(b.status!=='available'||!b.publishedAt)b.publishedAt=Date.now();b.status='available'}
@@ -715,7 +739,8 @@ async function toggleSave(id){if(!S.uid){authSheet('Sign in to save cars to your
 async function upd(id,p,m){try{await S.db.doc('vehicles/'+id).update({...p,updatedAt:Date.now()});toast(m)}catch(e){toast('Could not update')}}
 document.addEventListener('click',async e=>{
   const qb=e.target.closest('[data-quick]');if(qb){const ta=document.getElementById('chatTa');if(ta){ta.value=qb.dataset.quick;S.chatDraft=ta.value;ta.focus()}return}
-  const t=e.target.closest('[data-go],[data-act],[data-save],[data-af],[data-stage],[data-f],[data-copy],[data-gi],[data-pi],[data-ph],[data-step]');if(!t)return;
+  const t=e.target.closest('[data-go],[data-act],[data-save],[data-af],[data-stage],[data-f],[data-copy],[data-gi],[data-pi],[data-ph],[data-step],[data-repdel]');if(!t)return;
+  if(t.dataset.repdel!==undefined){S.draft.reports.splice(+t.dataset.repdel,1);refreshRep();return}
   if(t.dataset.save){e.stopPropagation();toggleSave(t.dataset.save);return}
   if(t.dataset.copy){copy(t.dataset.copy,'Email');return}
   if(t.dataset.af){S.aFilter=t.dataset.af;render();return}
@@ -777,9 +802,11 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='aq'){S.aQ=t.value;render(true)}
   else if(t.id==='cq'){S.cQ=t.value;render(true)}
   else if(t.id==='chatTa'){S.chatDraft=t.value;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}
-  else if(t.dataset.d&&S.draft){S.draft[t.dataset.d]=t.value;persist();if(t.dataset.d==='price'){const rp=document.getElementById('retailPrev');if(rp)rp.innerHTML=Number(t.value)>0?`Projected retail <b>${money(retail(S.draft))}</b> · margin <b class="grn">+${money(margin(S.draft))}</b>`:'Buyers see the projected retail and margin.'}const e2=document.getElementById('wzErr');if(e2)e2.textContent=''}});
+  else if(t.dataset.d&&S.draft){S.draft[t.dataset.d]=t.value;persist();if(t.dataset.d==='location'){clearTimeout(geoT);geoT=setTimeout(geocode,900)}if(t.dataset.d==='price'){const rp=document.getElementById('retailPrev');if(rp)rp.innerHTML=Number(t.value)>0?`Projected retail <b>${money(retail(S.draft))}</b> · margin <b class="grn">+${money(margin(S.draft))}</b>`:'Buyers see the projected retail and margin.'}const e2=document.getElementById('wzErr');if(e2)e2.textContent=''}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='camIn'||t.id==='uplIn'){addFiles(t.files);t.value=''}
+  else if(t.id==='repCam'||t.id==='repUp'){addReports(t.files);t.value=''}
+  else if(t.dataset.d==='location'&&S.draft){S.draft.location=t.value;clearTimeout(geoT);geocode()}
   else if(t.dataset.d&&S.draft){S.draft[t.dataset.d]=t.value;persist()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='chatTa'&&e.key==='Enter'&&!e.shiftKey&&window.matchMedia('(min-width:700px)').matches){e.preventDefault();document.querySelector('[data-act=send]')?.click();return}
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||document.querySelector('.lb,.sheet-bg'))return;const g=document.getElementById('gal');if(!g)return;

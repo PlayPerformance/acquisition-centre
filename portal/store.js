@@ -70,9 +70,16 @@ window.__makeStore = function (sb) {
     async profiles(ids) { const { data } = await sb.from('profiles').select('*').in('id', ids); return Object.fromEntries((data || []).map(p => [p.id, p])); },
   };
   const ASSETS = {
-    async upload(blob) {
-      const name = Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.jpg';
+    async upload(blob, thumb) {
+      const base = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), name = base + '.jpg';
       const { error } = await sb.storage.from('photos').upload(name, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      if (error) throw error;
+      if (thumb) { try { await sb.storage.from('photos').upload(base + '.t.jpg', thumb, { contentType: 'image/jpeg', cacheControl: '31536000' }); } catch (e) {} }
+      return { id: sb.storage.from('photos').getPublicUrl(name).data.publicUrl };
+    },
+    async uploadFile(blob, ext, type) {
+      const name = 'reports/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + '.' + ext;
+      const { error } = await sb.storage.from('photos').upload(name, blob, { contentType: type, cacheControl: '31536000' });
       if (error) throw error;
       return { id: sb.storage.from('photos').getPublicUrl(name).data.publicUrl };
     },
