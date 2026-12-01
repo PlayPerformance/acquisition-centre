@@ -5,7 +5,7 @@ function load(src){return new Promise((res,rej)=>{const s=document.createElement
 if (!CFG.url || !CFG.key) {
   window.claude = { use: async () => null };
 } else {
-  const sb = createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  const sb = createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: { passkey: true } } });
   window.__sb = sb;
   if (/type=(recovery|invite)/.test(location.hash)) window.__recovery = true;
   sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { window.__recovery = true; } });

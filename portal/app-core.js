@@ -78,7 +78,7 @@ async function share(id){const v=S.vehicles.find(x=>x.id===id);const url=link(id
   copy(url,'Link')}
 
 /* ================= Icons ================= */
-const I={
+const I={faceid:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-4px;margin-right:6px"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.7 1.3 4.3 1.3 6 0"/></svg>',
  odo:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 34a18 18 0 1 1 36 0"/><path d="M6 34h36"/><path d="M24 34l7-10"/><circle cx="24" cy="34" r="2.5" fill="currentColor"/></svg>',
  body:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M8 26l4-10h24l4 10"/><rect x="6" y="26" width="36" height="10" rx="2"/><path d="M10 36v4h6v-4M32 36v4h6v-4"/></svg>',
  trans:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="24" r="19"/><path d="M16 15v18M24 15v18M32 15v9M16 24h16"/></svg>',
@@ -113,7 +113,10 @@ async function boot(){
   if(route()==='customer'){LS.set('pp-preview',1);history.replaceState(null,'',location.pathname+location.search)}
   S.isAdmin=S.realAdmin&&!LS.get('pp-preview');
   if(S.realAdmin){try{S.assets=await window.claude.use('assets')}catch(e){}}
-  S.authReady=true;if(!S.uid){render();return}
+  S.authReady=true;
+  if(!S.uid){if(route().startsWith('v-')){S.db.collection('vehicles').onSnapshot(s=>{S.vehicles=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded=true;clearTimeout(timer);soft()},()=>{S.loaded=true;soft()});S.db.collection('claims').onSnapshot(s=>{const c={};s.docs.forEach(d=>c[d.id]=d.data());S.claims=c;soft()},()=>{})}render();return}
+  {const back=LS.get('pp-return');if(back){LS.del('pp-return');if(!route())history.replaceState(null,'',location.pathname+location.search+'#'+back)}}
+  setTimeout(pkOffer,1500);
   S.db.collection('vehicles').onSnapshot(s=>{S.vehicles=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache||S.vehicles.length){S.loaded=true;S.loadErr=null;clearTimeout(timer)}soft()},e=>{S.loaded=true;clearTimeout(timer);if(e.code!=='revoked')S.loadErr='Could not load vehicles.';soft()});
   S.db.collection('claims').onSnapshot(s=>{const c={};s.docs.forEach(d=>c[d.id]=d.data());S.claims=c;soft()},()=>{});
   if(S.uid){
@@ -143,7 +146,8 @@ function soft(){
 /* ================= Shell ================= */
 function render(keep){
   if(S.noDb){app.innerHTML=signIn();return}
-  if(!S.uid||S.recovery){if(!S.authReady){app.innerHTML='<div class="signin"><div class="skel" style="width:300px;height:300px"></div></div>';return}document.body.className='';app.innerHTML=gate();bindGate();return}
+  const pubV=!S.uid&&!S.recovery&&route().startsWith('v-');
+  if(!pubV&&(!S.uid||S.recovery)){if(!S.authReady){app.innerHTML='<div class="signin"><div class="skel" style="width:300px;height:300px"></div></div>';return}document.body.className='';app.innerHTML=gate();bindGate();return}
   const r=route();let body,mode='';
   if(r.startsWith('admin')){
     if(!S.isAdmin)body='<div class="card empty">This area is for Play Performance staff only.</div>';
@@ -258,10 +262,10 @@ function vehiclePage(id){
   if(st==='mine')status=`<div class="okbox"><b class="big">It's yours!</b>You bought this car for <b>${money(p?.price||v.price)}</b> on ${fTime(p?.at||S.claims[v.id]?.at)}.<div style="margin-top:10px;font-weight:700;color:#fff">What happens next</div><ol class="steps"><li>We'll call you within 1 business day.</li><li>We arrange payment with you.</li><li>We organise delivery to ${esc(p?.location||'you')}.</li></ol><button class="btn btn-red btn-block" data-go="track-${v.id}" style="margin-top:12px">${I.truck.replace('<svg','<svg width="20" height="20"')} Track my car</button><div class="note" style="margin-top:8px">Need us sooner? Call ${PHONE}.</div></div>`;
   else if(st==='sold')status=`<div class="okbox red"><b class="big">Sold</b>Someone else bought this one first.</div>`;
   else if(st==='draft')status=`<div class="banner">Hidden from buyers (admin preview).</div>`;
-  const buyBtn=`<button class="btn btn-red btn-block" data-act="buy" data-id="${v.id}" ${v.price?'':'disabled'}>Buy now</button>`;
+  const buyBtn=`<button class="btn btn-red btn-block" data-act="buy" data-id="${v.id}" ${v.price?'':'disabled'}>${S.uid?'Buy now':'Sign in to buy'}</button>`;
   const actions=`<div class="actrow">${true?`<button class="btn btn-line" data-save="${v.id}">${sv?I.heartF.replace('<svg','<svg width="20" height="20" style="color:var(--red)"'):I.heart.replace('<svg','<svg width="20" height="20"')} ${sv?'Saved':'Save'}</button>`:''}<button class="btn btn-line" data-act="share" data-id="${v.id}">${I.share.replace('<svg','<svg width="20" height="20"')} Share</button></div>`;
   const buybox=`<div class="card buybox">${st==='available'?`<div class="pl">Wholesale price</div><span class="price" style="margin-bottom:6px">${money(v.price)||'POA'}</span>${priceSub(v,'psub big')}<div style="height:14px"></div>${buyBtn}<p class="note" style="margin:12px 0 0">You'll confirm on the next screen. We then call you to arrange payment and delivery.</p>`:st==='mine'?'<b class="h-x">Yours</b>':'<b class="h-x">Sold</b>'}${actions}</div>`;
-  const bar=st==='available'?`<div class="buybar"><div class="p"><small>Wholesale</small><span class="price">${money(v.price)||'POA'}</span>${Number(v.price)>0?`<small class="rt">Retail ${money(retail(v))}</small>`:''}</div><button class="btn btn-red" data-act="buy" data-id="${v.id}" ${v.price?'':'disabled'}>Buy now</button></div>`:'';
+  const bar=st==='available'?`<div class="buybar"><div class="p"><small>Wholesale</small><span class="price">${money(v.price)||'POA'}</span>${Number(v.price)>0?`<small class="rt">Retail ${money(retail(v))}</small>`:''}</div><button class="btn btn-red" data-act="buy" data-id="${v.id}" ${v.price?'':'disabled'}>${S.uid?'Buy now':'Sign in to buy'}</button></div>`:'';
   return `<div class="vgrid"><div>
     <div class="vhero">${galleryHtml(v)}
       <button class="back-fab" data-act="back" aria-label="Back">←</button>
@@ -289,7 +293,7 @@ function vehiclePage(id){
 
 /* ================= Buy flow ================= */
 async function buyNow(id){
-  if(!S.uid){authSheet('Sign in or create an account to buy this car.');return}
+  if(!S.uid){authSheet('Sign in to buy this car. New dealer? Request access and we\'ll bring you straight back here.');return}
   const v=S.vehicles.find(x=>x.id===id);if(!v||S.busy)return;
   if(saleState(v)!=='available'){toast('This car is no longer available.');return}
   const ph=(v.photos||[])[0];
@@ -368,6 +372,14 @@ function trackPage(id){
 }
 
 /* ================= Auth ================= */
+const canPK=()=>!!(window.PublicKeyCredential&&window.__sb?.auth?.signInWithPasskey);
+const pkBtn=id=>canPK()?`<button type="button" class="btn btn-line btn-block pkbtn" id="${id}" style="margin-top:10px">${I.faceid} Sign in with Face ID</button>`:'';
+async function pkSignIn(er){try{const {error}=await window.__sb.auth.signInWithPasskey();if(error)throw error;location.reload()}catch(x){if(er){er.style.color='';er.textContent=/NotAllowed|cancel|abort/i.test(x?.name+' '+x?.message)?'Face ID was cancelled.':/credential_not_found|not.found/i.test(x?.code||x?.message||'')?'No Face ID set up for this device yet. Sign in with your password, then turn it on.':(x?.message||'Face ID sign-in failed.')}}}
+async function pkRegister(){try{const {error}=await window.__sb.auth.registerPasskey();if(error)throw error;LS.set('pp-pk-'+S.uid,1);toast('Face ID is set up. Use it next time you sign in.')}catch(x){toast(/NotAllowed|cancel|abort/i.test(x?.name+' '+x?.message)?'Face ID setup cancelled.':/exists/i.test(x?.code||x?.message||'')?'Face ID is already set up on this device.':'Face ID could not be set up on this device.')}}
+async function pkOffer(){if(!canPK()||!S.uid||LS.get('pp-pk-'+S.uid)||!LS.get('pp-pk-offer'))return;LS.del('pp-pk-offer');
+  try{const {data}=await window.__sb.auth.passkey.list();if((data||[]).length){LS.set('pp-pk-'+S.uid,1);return}}catch(e){}
+  const r=await sheet(`<h3 class="h-x">Sign in with <span class="red">Face ID?</span></h3><p>Skip the password next time. Use Face ID, Touch ID or your phone's screen lock to sign in.</p><div class="row"><button class="btn btn-line" data-m="no">Not now</button><button class="btn btn-red" data-m="yes">Turn on Face ID</button></div>`);
+  if(r==='yes')await pkRegister();else LS.set('pp-pk-'+S.uid,'later')}
 function authSheet(why){
   let mode='in';
   const html=()=>`<h3 class="h-x">${mode==='up'?'Create <span class="red">account</span>':mode==='reset'?'Reset <span class="red">password</span>':'Sign <span class="red">in</span>'}</h3>
@@ -378,11 +390,13 @@ function authSheet(why){
       ${mode!=='reset'?`<div><label class="lbl" for="aPw">Password</label><input id="aPw" class="inp" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" placeholder="${mode==='up'?'At least 8 characters':''}"></div>`:''}
     </div>
     <div class="err" id="aErr"></div>
-    <div class="row"><button class="btn btn-red btn-block" id="aGo">${mode==='up'?'Create account':mode==='reset'?'Send reset link':'Sign in'}</button></div>
+    <div class="row"><button class="btn btn-red btn-block" id="aGo">${mode==='up'?'Create account':mode==='reset'?'Send reset link':'Sign in'}</button></div>${mode==='in'?pkBtn('aPk'):''}
     <p style="text-align:center;margin:14px 0 0;font-size:14px">${mode==='in'?'New here? <a href="#" data-sw="up" style="color:#fff;font-weight:700">Create an account</a><br><a href="#" data-sw="reset" style="color:var(--muted)">Forgot password?</a>':'<a href="#" data-sw="in" style="color:#fff;font-weight:700">I already have an account</a>'}</p>`;
   sheet('<div id="authBox"></div>',(s,close)=>{
     const box=s.querySelector('#authBox');
-    const draw=()=>{box.innerHTML=html();box.querySelectorAll('[data-sw]').forEach(a=>a.onclick=ev=>{ev.preventDefault();mode=a.dataset.sw;draw()});
+    if(!S.uid&&route().startsWith('v-'))LS.set('pp-return',route());
+    const draw=()=>{box.innerHTML=html();box.querySelectorAll('[data-sw]').forEach(a=>a.onclick=ev=>{ev.preventDefault();if(a.dataset.sw==='up'&&!S.uid){close();S.gateMode='up';location.hash='';return}mode=a.dataset.sw;draw()});
+      const pk=box.querySelector('#aPk');if(pk)pk.onclick=()=>pkSignIn(box.querySelector('#aErr'));
       box.querySelector('#aGo').onclick=go2;box.querySelectorAll('input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter')go2()});setTimeout(()=>box.querySelector('input')?.focus(),50)};
     const go2=async()=>{const g=id=>box.querySelector(id)?.value.trim()||'';const er=box.querySelector('#aErr');er.textContent='';
       const email=g('#aEmail'),pw=box.querySelector('#aPw')?.value||'';
@@ -393,7 +407,7 @@ function authSheet(why){
         if(mode==='up'){if(!g('#aName')){er.textContent='Enter your name.';btn.disabled=false;return}if(pw.length<8){er.textContent='Password needs at least 8 characters.';btn.disabled=false;return}
           const {data,error}=await window.__sb.auth.signUp({email,password:pw,options:{data:{name:g('#aName'),phone:g('#aPhone')},emailRedirectTo:PAGE_URL}});if(error)throw error;
           if(!data.session){er.style.color='var(--green)';er.textContent='Almost done! Check your email and tap the link to confirm, then sign in.';btn.disabled=false;return}}
-        else{const {error}=await window.__sb.auth.signInWithPassword({email,password:pw});if(error)throw error}
+        else{const {error}=await window.__sb.auth.signInWithPassword({email,password:pw});if(error)throw error;LS.set('pp-pk-offer',1)}
         close();location.reload();
       }catch(x){btn.disabled=false;er.style.color='';er.textContent=/invalid login/i.test(x.message)?'Wrong email or password.':/already registered/i.test(x.message)?'That email already has an account. Sign in instead.':/confirm/i.test(x.message)?'Please confirm your email first (check your inbox).':(x.message||'Something went wrong.')}};
     draw();
@@ -433,6 +447,7 @@ function gate(){
         ${m==='up'?`<label class="check"><input type="checkbox" id="gOk"><span>I'm a licensed motor dealer and agree to Play Performance contacting me about stock and my account.</span></label>`:''}
         <div class="err" id="gErr"></div>
         <button class="btn btn-red btn-block g-go" type="submit" id="gGo">${{in:'Sign in',up:'Request access',reset:'Send reset link',newpw:'Save password'}[m]} <span aria-hidden="true">→</span></button>
+        ${m==='in'?pkBtn('gPk'):''}
       </form>
       <p class="gswitch">${m==='in'?`New dealer? <a href="#" data-gm="up">Request access</a>`:m==='newpw'?'':`<a href="#" data-gm="in">Back to sign in</a>`}</p>
       <p class="gswitch" style="margin-top:6px"><a href="../join/">What is the Acquisition Centre? →</a></p>
@@ -446,6 +461,7 @@ function bindGate(){
   gateSlides();
   app.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=document.getElementById('gPw');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide'});
   app.querySelectorAll('[data-gm]').forEach(a=>a.onclick=e=>{e.preventDefault();S.gateMode=a.dataset.gm;render()});
+  {const pk=document.getElementById('gPk');if(pk)pk.onclick=e=>{e.preventDefault();pkSignIn(document.getElementById('gErr'))}}
   const f=document.getElementById('gForm');if(!f)return;
   setTimeout(()=>f.querySelector('input')?.focus(),60);
   f.onsubmit=async e=>{e.preventDefault();
@@ -465,7 +481,7 @@ function bindGate(){
         if(error)throw error;
         if(!data.session){S.gateMode='in';render();const e2=document.getElementById('gErr');e2.style.color='var(--green)';e2.textContent='Request received! We emailed you a link. Tap it to confirm your email, then sign in.';return}
         location.reload();return}
-      const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;location.reload();
+      const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;LS.set('pp-pk-offer',1);location.reload();
     }catch(x){const msg=x?.message||'';fail(/invalid login/i.test(msg)?'Wrong email or password.':/already registered|already been registered/i.test(msg)?'That email already has an account. Sign in instead.':/not confirmed/i.test(msg)?'Please confirm your email first. Check your inbox for our link.':/rate limit/i.test(msg)?'Too many attempts. Please wait a few minutes and try again.':msg||'Something went wrong. Try again.')}
   };
 }
@@ -756,7 +772,8 @@ document.addEventListener('click',async e=>{
   if(a==='share'){e.stopPropagation();share(t.dataset.id);return}
   if(a==='signin'){authSheet();return}
   if(a==='exitPreview'){LS.del('pp-preview');S.isAdmin=true;go('admin');return}
-  if(a==='me'){const r=await sheet(`<h3 class="h-x">${esc(S.me?.name||'Your account')}</h3><p>${esc(S.me?.email||'')}</p>${S.realAdmin?`<button class="btn ${S.isAdmin?'btn-red':'btn-line'} btn-block" data-m="toggle" style="margin-bottom:10px">${S.isAdmin?'👀 Switch to customer view':'Back to admin view'}</button>`:''}<div class="row"><button class="btn btn-line" data-m="">Close</button><button class="btn btn-line danger" data-m="out">Sign out</button></div>`);
+  if(a==='me'){const r=await sheet(`<h3 class="h-x">${esc(S.me?.name||'Your account')}</h3><p>${esc(S.me?.email||'')}</p>${canPK()?'<button class="btn btn-line btn-block" data-m="pk" style="margin-bottom:10px">'+I.faceid+' Set up Face ID on this device</button>':''}${S.realAdmin?`<button class="btn ${S.isAdmin?'btn-red':'btn-line'} btn-block" data-m="toggle" style="margin-bottom:10px">${S.isAdmin?'👀 Switch to customer view':'Back to admin view'}</button>`:''}<div class="row"><button class="btn btn-line" data-m="">Close</button><button class="btn btn-line danger" data-m="out">Sign out</button></div>`);
+    if(r==='pk'){await pkRegister();return}
     if(r==='out'){await window.__sb.auth.signOut();LS.del('pp-preview');location.hash='';location.reload();return}
     if(r==='toggle'){if(S.isAdmin){LS.set('pp-preview',1);S.isAdmin=false;go('')}else{LS.del('pp-preview');S.isAdmin=true;go('admin')}}return}
   if(a==='copyLink'){copy(link(t.dataset.id),'Link');return}
