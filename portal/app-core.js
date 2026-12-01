@@ -226,7 +226,7 @@ function listPage(which){
   const bodies=[...new Set(avail.map(v=>v.bodyType).filter(Boolean))].sort();
   const r=rows(which);
   const head=which==='saved'?`<h1 class="page-h h-x">Saved <span class="red">cars</span></h1><p class="page-sub">Your shortlist. Tap ♡ on any car to add it.</p>`
-    :`<h1 class="page-h h-x">Available <span class="red">cars</span></h1><p class="page-sub">Wholesale prices with projected retail (+25%). First to hit Buy now gets the car.</p>`;
+    :`<h1 class="page-h h-x">Available <span class="red">cars</span></h1><p class="page-sub">Wholesale prices with projected retail and your margin. First to hit Buy now gets the car.</p>`;
   const tools=which==='all'?`<div class="search">${I.search}<input id="q" class="inp" type="search" placeholder="Search make, model, colour…" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></div>
     ${makes.length>1||bodies.length>1?`<div class="chips"><button class="${!S.make&&!S.body?'on':''}" data-f="all">All</button>${makes.map(m=>`<button class="${S.make===m?'on':''}" data-f="make:${esc(m)}">${esc(m)}</button>`).join('')}${bodies.map(b=>`<button class="${S.body===b?'on':''}" data-f="body:${esc(b)}">${esc(b)}</button>`).join('')}</div>`:''}
     <div class="resline"><span>${S.loaded?`${r.length} ${r.length===1?'car':'cars'}`:''}</span><button data-act="sort">${I.sort} ${esc(SORTS.find(s=>s[0]===S.sort)?.[1]||'Sort')}</button></div>`:'';
@@ -777,7 +777,7 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='aq'){S.aQ=t.value;render(true)}
   else if(t.id==='cq'){S.cQ=t.value;render(true)}
   else if(t.id==='chatTa'){S.chatDraft=t.value;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}
-  else if(t.dataset.d&&S.draft){S.draft[t.dataset.d]=t.value;persist();if(t.dataset.d==='price'){const rp=document.getElementById('retailPrev');if(rp)rp.innerHTML=Number(t.value)>0?`Projected retail <b>${money(retail(S.draft))}</b> · margin <b class="grn">+${money(margin(S.draft))}</b>`:'Buyers see projected retail at +25%.'}const e2=document.getElementById('wzErr');if(e2)e2.textContent=''}});
+  else if(t.dataset.d&&S.draft){S.draft[t.dataset.d]=t.value;persist();if(t.dataset.d==='price'){const rp=document.getElementById('retailPrev');if(rp)rp.innerHTML=Number(t.value)>0?`Projected retail <b>${money(retail(S.draft))}</b> · margin <b class="grn">+${money(margin(S.draft))}</b>`:'Buyers see the projected retail and margin.'}const e2=document.getElementById('wzErr');if(e2)e2.textContent=''}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='camIn'||t.id==='uplIn'){addFiles(t.files);t.value=''}
   else if(t.dataset.d&&S.draft){S.draft[t.dataset.d]=t.value;persist()}});
