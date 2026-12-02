@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Skip the auction. Know your margin. Buy in one tap. | The Dealer Network</title>
-<meta name="description" content="The stock platform behind a $32M-a-year car business, free for licensed dealers. Fixed wholesale prices, your margin upfront, one-tap Buy now and tracked delivery.">
+<meta name="description" content="We built this platform for our own dealership and grew 42%. Now it's going public, free for licensed dealers. Fixed wholesale prices, your margin upfront, one-tap Buy now and tracked delivery.">
 <meta property="og:title" content="Skip the auction. Know your margin. Buy in one tap.">
 <meta property="og:description" content="Free for licensed dealers: fixed wholesale prices, margin upfront, one-tap Buy now, tracked delivery.">
 <meta property="og:image" content="https://thedealernetwork.com/img/app-list.jpg">
@@ -289,6 +289,7 @@ body{background:#050505;padding-bottom:0}
 .big3 div{border:1px solid #1f1f1f;border-radius:16px;padding:28px 18px;text-align:center;background:linear-gradient(180deg,#0e0e0e,#080808)}
 .big3 b{display:block;font-family:var(--head);font-stretch:125%;font-weight:800;font-size:clamp(36px,4.6vw,54px);line-height:1}
 .big3 b em{font-style:normal;color:#F30000}
+.big3 b span{display:inline;margin:0;font:inherit;letter-spacing:inherit;text-transform:none;color:inherit}
 .big3 span{display:block;margin-top:10px;font-family:var(--head);font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;font-size:12px;color:#9a9a9a}
 .vs{display:grid;gap:14px;margin-top:40px}
 @media(min-width:820px){.vs{grid-template-columns:1fr 1fr}}
@@ -317,6 +318,56 @@ body{background:#050505;padding-bottom:0}
 .fq p{margin:0 0 18px;color:#a8a8a8;font-size:16px;line-height:1.6}
 .ftr{border-top:1px solid #151515;padding:34px 20px 110px;text-align:center;color:#777;font-size:13px;line-height:1.7}
 .ftr svg{height:30px;width:auto;margin-bottom:10px}.ftr a{color:#bbb}
+
+/* ===== motion ===== */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.rv.zoom{transform:scale(.92) translateY(20px)}.rv.zoom.in{transform:none}
+.rv.left{transform:translateX(-40px)}.rv.right{transform:translateX(40px)}.rv.left.in,.rv.right.in{transform:none}
+.hero h1 span{opacity:0;transform:translateY(40px);animation:hin .9s cubic-bezier(.2,.7,.2,1) forwards}
+.hero h1 span:nth-child(2){animation-delay:.15s}.hero h1 span:nth-child(3){animation-delay:.3s}
+.hero .sub,.hero .acts,.hero .proofl{opacity:0;animation:hin .9s cubic-bezier(.2,.7,.2,1) forwards}
+.hero .sub{animation-delay:.45s}.hero .acts{animation-delay:.6s}.hero .proofl{animation-delay:.75s}
+.hero .phone{opacity:0;animation:pin 1.1s cubic-bezier(.2,.7,.2,1) .35s forwards,bob 6s ease-in-out 1.5s infinite}
+@keyframes hin{to{opacity:1;transform:none}}
+@keyframes pin{from{opacity:0;transform:translateY(60px) rotate(4deg)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -12px}}
+.hero .bg{animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.05) translateX(0)}to{transform:scale(1.12) translateX(-30px)}}
+.rings{animation:spin 60s linear infinite}
+.rings circle{animation:pulse 4s ease-in-out infinite;transform-origin:380px 380px}
+.rings circle:nth-child(2){animation-delay:.6s}.rings circle:nth-child(3){animation-delay:1.2s}.rings circle:nth-child(4){animation-delay:1.8s}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes pulse{0%,100%{stroke-opacity:.08}50%{stroke-opacity:.6}}
+.mcard{animation:bob 6s ease-in-out infinite}
+.ghostc.l{animation:fl 7s ease-in-out infinite}.ghostc.r{animation:fr 8s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(-5deg) translateY(-16px)}}
+@keyframes fr{0%,100%{transform:rotate(7deg) translateY(0)}50%{transform:rotate(4deg) translateY(14px)}}
+.pill{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both,bob 5s ease-in-out .6s infinite}
+.stage:not(.in) .pill{animation:none;opacity:0}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.doc{animation:docf 7s ease-in-out infinite}
+@keyframes docf{0%,100%{transform:rotate(1.5deg) translateY(0)}50%{transform:rotate(-.5deg) translateY(-10px)}}
+.mapc .ring{animation:ping 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes ping{0%{transform:translate(-50%,-50%) scale(.6);opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.mapc .pin{animation:drop 2.4s ease-in-out infinite}
+@keyframes drop{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,-120%)}}
+.gal .g div{transition:transform 6s ease}.gal:hover .g div{transform:scale(1.06)}
+.chatc .bb,.chatc .typing{opacity:0;transform:translateY(14px) scale(.96);transition:opacity .45s,transform .45s}
+.chatc.go .bb,.chatc.go .typing{opacity:1;transform:none}
+.chatc.go .bb:nth-of-type(1){transition-delay:.2s}.chatc.go .bb:nth-of-type(2){transition-delay:1.2s}.chatc.go .bb:nth-of-type(3){transition-delay:2.3s}.chatc.go .typing{transition-delay:3.2s}
+.btn-red{position:relative;overflow:hidden}
+.btn-red:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+.trio .ic,.trio3 .ic{transition:transform .3s}.trio .t:hover .ic,.trio3 .t:hover .ic{transform:scale(1.12) rotate(-6deg)}
+.trio3 .t,.big3 div,.vs .c{transition:transform .3s,border-color .3s}.trio3 .t:hover,.big3 div:hover{transform:translateY(-6px);border-color:rgba(243,0,0,.5)}
+.ticker{overflow:hidden;border-top:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;background:#0a0a0a;padding:16px 0}
+.tk{display:flex;width:max-content;animation:tick 38s linear infinite}
+.tk span{font-family:var(--head);font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;font-size:15px;white-space:nowrap;padding:0 22px}
+.tk i{color:#F30000;font-style:normal;font-size:12px;align-self:center}
+@keyframes tick{to{transform:translateX(-50%)}}
+.kick:before{transition:width .8s .2s}.rv.kick:not(.in):before{width:0}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv,.hero h1 span,.hero .sub,.hero .acts,.hero .proofl,.hero .phone,.chatc .bb,.chatc .typing{opacity:1!important;transform:none!important}}
 
 .stage{position:relative;min-height:520px;display:flex;align-items:center;justify-content:center}
 .mcard{position:relative;width:340px;max-width:86vw;border-radius:20px;overflow:hidden;background:#111;border:1px solid #2a2a2a;box-shadow:0 40px 90px rgba(0,0,0,.7),0 0 100px rgba(243,0,0,.18);z-index:2}
@@ -376,7 +427,7 @@ body{background:#050505;padding-bottom:0}
 </style>
 </head>
 <body>
-<div class="promo"><b>Early access</b>Free for licensed dealers. No fees, no lock-in.</div>
+<div class="promo"><b>Now going public</b>Free for licensed dealers. No fees, no lock-in.</div>
 <header class="nv"><div class="w"><a href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 118" aria-label="TDN The Dealer Network">
  <g transform="translate(40,4) skewX(-26)">
   <path fill="#fff" d="M0,0 H112 V18 H71 V72 H41 V18 H0 Z"/>
@@ -391,14 +442,15 @@ body{background:#050505;padding-bottom:0}
   <div class="w">
     <div>
       <h1><span>Skip the auction.</span><span>Know your margin.</span><span class="r">Buy in one tap.</span></h1>
-      <p class="sub">The stock platform behind a $32M-a-year car business, now free for licensed dealers. Fixed wholesale prices, your margin on every car, delivered and tracked to your yard.</p>
+      <p class="sub">We built this platform to run our own dealership and <b style="color:#fff">grew the business 42%</b>. Now it's going public, free for every licensed dealer. Fixed wholesale prices, your margin on every car, delivered and tracked to your yard.</p>
       <div class="acts"><a class="btn btn-red" href="#join">Get free access &rarr;</a><a class="ghost" href="#how">See how it works</a></div>
-      <div class="proofl"><span><b>$32M+</b> a year in sales</span><span><b>10+</b> years in the trade</span><span><b>&lt;1 min</b> replies</span></div>
+      <div class="proofl"><span><b data-count="42" data-pre="+" data-suf="%">+42%</b> business growth</span><span><b>10+</b> years in the trade</span><span><b>&lt;1 min</b> replies</span></div>
     </div>
     <div style="position:relative"><svg class="rings" viewBox="0 0 760 760" aria-hidden="true"><g fill="none" stroke="#F30000"><circle cx="380" cy="380" r="120" stroke-opacity="0.5" stroke-width="1"/><circle cx="380" cy="380" r="190" stroke-opacity="0.35" stroke-width="1"/><circle cx="380" cy="380" r="260" stroke-opacity="0.25" stroke-width="1"/><circle cx="380" cy="380" r="330" stroke-opacity="0.15" stroke-width="1"/><circle cx="380" cy="380" r="375" stroke-opacity="0.08" stroke-width="1"/></g><g fill="#F30000"><circle cx="500" cy="180" r="4"/><circle cx="160" cy="470" r="3"/><circle cx="640" cy="420" r="3"/><circle cx="300" cy="650" r="4"/></g></svg><div class="phone scroll"><div class="scr"><img src="../img/app-listfull.jpg" alt="The Dealer Network stock list on a phone"><div class="ov t"></div><div class="ov b"></div></div></div></div>
   </div>
 </section>
 
+<div class="ticker" aria-hidden="true"><div class="tk"><span>No bidding</span><i>&#9670;</i><span>No waiting for lot 187</span><i>&#9670;</i><span>Fixed wholesale prices</span><i>&#9670;</i><span>Margin upfront</span><i>&#9670;</i><span>One-tap Buy now</span><i>&#9670;</i><span>Tracked to your yard</span><i>&#9670;</i><span>Sub 1-minute replies</span><i>&#9670;</i><span>Free for licensed dealers</span><i>&#9670;</i><span>No bidding</span><i>&#9670;</i><span>No waiting for lot 187</span><i>&#9670;</i><span>Fixed wholesale prices</span><i>&#9670;</i><span>Margin upfront</span><i>&#9670;</i><span>One-tap Buy now</span><i>&#9670;</i><span>Tracked to your yard</span><i>&#9670;</i><span>Sub 1-minute replies</span><i>&#9670;</i><span>Free for licensed dealers</span><i>&#9670;</i></div></div>
 <section class="sec" id="how"><div class="w split">
   <div>
     <span class="kick">Margin upfront</span>
@@ -415,7 +467,7 @@ body{background:#050505;padding-bottom:0}
     <div class="ghostc r"><div class="im" style="background-image:url(../img/cars/86-1.jpg)"></div><div class="t">2017 Toyota 86 GTS<span>+$6,238</span></div></div>
     <div class="mcard"><div class="im" style="background-image:url(../img/cars/hilux-1.jpg)"></div><div class="bd"><span class="tg">Available</span><h4>2023 Toyota HiLux SR5</h4><p class="sb">41,210 km &middot; Auto &middot; Diesel &middot; 4x4</p>
       <div class="rw"><span>Wholesale price</span><b>$57,950</b></div><div class="rw"><span>Projected retail</span><b>$72,438</b></div></div>
-      <div class="mg"><span>Your margin</span><b>+$14,488</b></div></div>
+      <div class="mg"><span>Your margin</span><b>+$<span data-count="14488" data-comma="1">14,488</span></b></div></div>
     <div class="pill" style="right:6%;top:14%"><i>&#10003;</i>Margin known before you buy</div>
   </div>
 </div></section>
@@ -475,11 +527,11 @@ body{background:#050505;padding-bottom:0}
 
 <section class="sec"><div class="w center">
   <span class="kick">Built by a dealer</span>
-  <h2 class="H">We move <span class="r">$32M a year.</span> This is how.</h2>
-  <p class="lead2">The Dealer Network is the platform Play Performance uses to keep trade stock moving. Now you get it too, free.</p>
+  <h2 class="H">We grew <span class="r">42%</span> with this platform. <span class="r">Now it's going public.</span></h2>
+  <p class="lead2">The Dealer Network is the platform Play Performance built to buy and move stock without the auction circus. It helped scale the business 42%. Now we're opening it up to every licensed dealer, free.</p>
   <div class="big3">
-    <div><b>$32<em>M+</em></b><span>A year in sales</span></div>
-    <div><b>10<em>+</em></b><span>Years in the trade</span></div>
+    <div><b><span data-count="42" data-pre="+">+42</span><em>%</em></b><span>Business growth</span></div>
+    <div><b><span data-count="10">10</span><em>+</em></b><span>Years in the trade</span></div>
     <div><b>&lt;1<em>min</em></b><span>Average reply</span></div>
     <div><b>AUS</b><span>Delivery, every week</span></div>
   </div>
@@ -551,13 +603,25 @@ body{background:#050505;padding-bottom:0}
  </g>
  <text x="203" y="108" text-anchor="middle" fill="#fff" font-family="Archivo Black, Arial Black, sans-serif" font-size="13" letter-spacing="7" transform="skewX(-14) translate(24,0)">THE DEALER NETWORK</text>
 </svg><div>&copy; <span id="yr">2026</span> Play Performance &middot; The Dealer Network &middot; <a href="../portal/#signin">Dealer sign in</a> &middot; <a href="tel:1300088808">1300 08 88 08</a></div>
-<div style="max-width:720px;margin:10px auto 0;color:#5e5e5e;font-size:12px">The $32 million figure refers to Play Performance's annual revenue. It is not a promise or prediction of your results. Projected retail and margin figures are estimates only. App screens show example listings.</div></footer>
+<div style="max-width:720px;margin:10px auto 0;color:#5e5e5e;font-size:12px">The 42% figure refers to Play Performance's own business growth after building the platform. It is not a promise or prediction of your results. Projected retail and margin figures are estimates only. App screens show example listings.</div></footer>
 <div class="mcta" id="mcta"><a class="btn btn-red" href="#join">Get free access &rarr;</a></div>
 
 <script src="../config.js?v=10"></script>
 <script type="module">
 document.getElementById('yr').textContent=new Date().getFullYear();
 const $=id=>document.getElementById(id);
+
+// ===== motion =====
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tag=(sel,cls='',step=0)=>document.querySelectorAll(sel).forEach((el,i)=>{el.classList.add('rv');if(cls)el.classList.add(cls);if(step)el.style.setProperty('--d',((i%4)*step)+'s')});
+tag('.sec .kick');tag('.sec .H');tag('.sec .lead2');tag('.trio .t','',.12);tag('.trio3 .t','zoom',.12);tag('.big3 > div','zoom',.1);
+tag('.vs .c.them','left');tag('.vs .c.us','right');tag('.split > .phone,.split > div[style] ,.stage','zoom');tag('.gal','left');tag('.side > *','right',.15);
+tag('.trk > .phone','left');tag('.chatc','right');tag('.chk li','',.08);tag('.fq details','',.06);tag('.ctaw');tag('.fin .fcard','zoom');
+const fmt=(n,c)=>c?n.toLocaleString('en-AU'):String(n);
+const count=el=>{if(el.dataset.done)return;el.dataset.done=1;const to=+el.dataset.count,pre=el.dataset.pre||'',suf=el.dataset.suf||'',c=el.dataset.comma;if(RM){el.textContent=pre+fmt(to,c)+suf;return}
+  const t0=performance.now(),dur=1600;const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(Math.round(to*e),c)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');if(t.classList.contains('chatc'))t.classList.add('go');t.querySelectorAll('[data-count]').forEach(count);if(t.dataset.count)count(t);io.unobserve(t)}),{threshold:.18,rootMargin:'0px 0px -6% 0px'});
+document.querySelectorAll('.rv,[data-count],.chatc').forEach(el=>io.observe(el));
 // scale the hero phone scroll to its rendered height
 const sp=document.querySelector('.phone.scroll');if(sp){const im=sp.querySelector('img');const set=()=>{const h=sp.querySelector('.scr').clientHeight;sp.style.setProperty('--k',h/649)};set();addEventListener('resize',set)}
 const mc=$('mcta');let fv=false;
