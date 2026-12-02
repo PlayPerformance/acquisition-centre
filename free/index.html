@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Skip the auction. Know your margin. Buy in one tap. | The Dealer Network</title>
-<meta name="description" content="We built this platform for our own dealership and grew 42%. Now it's going public, free for licensed dealers. Fixed wholesale prices, your margin upfront, one-tap Buy now and tracked delivery.">
+<meta name="description" content="We built this platform for our own dealership and grew 42% in two years. Now it's going public, free for licensed dealers. Fixed wholesale prices, your margin upfront, one-tap Buy now and tracked delivery.">
 <meta property="og:title" content="Skip the auction. Know your margin. Buy in one tap.">
 <meta property="og:description" content="Free for licensed dealers: fixed wholesale prices, margin upfront, one-tap Buy now, tracked delivery.">
 <meta property="og:image" content="https://thedealernetwork.com/img/app-list.jpg">
@@ -319,6 +319,48 @@ body{background:#050505;padding-bottom:0}
 .ftr{border-top:1px solid #151515;padding:34px 20px 110px;text-align:center;color:#777;font-size:13px;line-height:1.7}
 .ftr svg{height:30px;width:auto;margin-bottom:10px}.ftr a{color:#bbb}
 
+.trkL{position:relative}
+.phone.live .scr{background:#000}
+.lt{position:absolute;inset:0;text-align:left;padding:34px 10px 0;font-size:10px;color:#fff;display:flex;flex-direction:column}
+.lt-top{display:flex;align-items:center;gap:6px;padding:0 2px 8px;border-bottom:1px solid #1a1a1a}
+.lt-top b{font-family:var(--head);font-stretch:125%;font-weight:800;font-style:italic;font-size:15px;letter-spacing:-.5px}
+.lt-top span{font-size:6px;letter-spacing:1.5px;line-height:1.2;border-left:1px solid #F30000;padding-left:5px;font-weight:700}
+.lt-top em{margin-left:auto;font-style:normal;width:22px;height:22px;border-radius:50%;background:#1d1d1d;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800}
+.lt-back{display:inline-block;margin:9px 0;border:1px solid #2a2a2a;border-radius:6px;padding:4px 8px;font-weight:700;font-size:9px;align-self:flex-start}
+.lt-card{background:#0f0f0f;border:1px solid #1f1f1f;border-radius:12px;padding:9px;flex:1;overflow:hidden}
+.lt-car{display:flex;gap:8px;align-items:center}
+.lt-car .ph{flex:0 0 52px;height:36px;border-radius:5px;background-size:cover;background-position:center}
+.lt-car small{font-size:7px;color:#999;letter-spacing:.5px}
+.lt-car h5{margin:1px 0 0;font-family:var(--head);font-stretch:125%;font-weight:800;font-size:14px;line-height:1.05;transition:color .3s}
+.lt-car p{margin:2px 0 0;color:#aaa;font-size:8.5px}
+.lt-route{margin:8px 0 6px;background:#0a0a0a;border:1px solid #1d1d1d;border-radius:9px;padding:6px 6px 4px}
+.lt-route svg{display:block;width:100%}
+#ltPath{stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset 1.2s ease}
+#ltTruck{transition:transform 1.2s ease}
+.lt-ends{display:flex;justify-content:space-between;font-size:7.5px;color:#999}.lt-ends b{display:block;color:#fff;font-size:8px}
+.lt-facts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
+.lt-facts div{background:#141414;border:1px solid #1f1f1f;border-radius:6px;padding:5px 6px;font-size:8.5px;font-weight:600}
+.lt-facts small{display:block;font-size:6.5px;color:#888;letter-spacing:.6px;text-transform:uppercase;margin-bottom:1px}
+.lt-tl{list-style:none;margin:0;padding:0;position:relative}
+.lt-tl:before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:#222}
+.lt-tl li{position:relative;display:flex;gap:9px;align-items:flex-start;padding:4px 0;color:#555;transition:color .4s}
+.lt-tl li i{position:relative;z-index:1;flex:0 0 16px;height:16px;border-radius:50%;background:#000;border:2px solid #333;transition:all .4s;display:flex;align-items:center;justify-content:center}
+.lt-tl li b{display:block;font-size:10px;transition:color .4s}.lt-tl li span{display:block;font-size:7.5px;color:#555;transition:color .4s}
+.lt-tl li.done{color:#fff}.lt-tl li.done span{color:#999}
+.lt-tl li.done i{background:#F30000;border-color:#F30000}
+.lt-tl li.done i:after{content:"\2713";color:#fff;font-size:8px;font-weight:800}
+.lt-tl li.cur i{background:#000;border-color:#F30000;box-shadow:0 0 0 4px rgba(243,0,0,.25);animation:curp 1.2s ease-in-out infinite}
+.lt-tl li.cur i:after{content:"";width:6px;height:6px;border-radius:50%;background:#F30000}
+.lt-tl li.cur b{color:#F30000}
+@keyframes curp{50%{box-shadow:0 0 0 7px rgba(243,0,0,.08)}}
+.lt-tl .bar{position:absolute;left:7px;top:8px;width:2px;background:#F30000;transition:height .6s ease;z-index:0}
+.lt-tabs{display:flex;justify-content:space-around;border-top:1px solid #1a1a1a;padding:8px 0 14px;font-size:8px;color:#888;font-weight:700}
+.lt-tabs .on{color:#F30000}
+.bubble{position:absolute;right:-4%;bottom:14%;z-index:4;display:flex;gap:10px;align-items:flex-start;max-width:250px;background:#151515;border:1px solid #2a2a2a;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:13px;line-height:1.4;color:#ddd;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:bob 5s ease-in-out infinite}
+.bubble i{flex:0 0 30px;height:30px;border-radius:50%;background:#F30000;font-style:normal;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;color:#fff}
+.bubble b{display:block;color:#fff;font-size:12px;margin-bottom:2px}
+@media(max-width:700px){.bubble{right:2%;bottom:-4%;max-width:220px;font-size:12px}}
+
 /* ===== motion ===== */
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .rv.in{opacity:1;transform:none}
@@ -442,9 +484,9 @@ body{background:#050505;padding-bottom:0}
   <div class="w">
     <div>
       <h1><span>Skip the auction.</span><span>Know your margin.</span><span class="r">Buy in one tap.</span></h1>
-      <p class="sub">We built this platform to run our own dealership and <b style="color:#fff">grew the business 42%</b>. Now it's going public, free for every licensed dealer. Fixed wholesale prices, your margin on every car, delivered and tracked to your yard.</p>
+      <p class="sub">We built this platform to run our own dealership and <b style="color:#fff">grew the business 42% in two years</b>. Now it's going public, free for every licensed dealer. Fixed wholesale prices, your margin on every car, delivered and tracked to your yard.</p>
       <div class="acts"><a class="btn btn-red" href="#join">Get free access &rarr;</a><a class="ghost" href="#how">See how it works</a></div>
-      <div class="proofl"><span><b data-count="42" data-pre="+" data-suf="%">+42%</b> business growth</span><span><b>10+</b> years in the trade</span><span><b>&lt;1 min</b> replies</span></div>
+      <div class="proofl"><span><b data-count="42" data-pre="+" data-suf="%">+42%</b> growth in 2 years</span><span><b>10+</b> years in the trade</span><span><b>&lt;1 min</b> replies</span></div>
     </div>
     <div style="position:relative"><svg class="rings" viewBox="0 0 760 760" aria-hidden="true"><g fill="none" stroke="#F30000"><circle cx="380" cy="380" r="120" stroke-opacity="0.5" stroke-width="1"/><circle cx="380" cy="380" r="190" stroke-opacity="0.35" stroke-width="1"/><circle cx="380" cy="380" r="260" stroke-opacity="0.25" stroke-width="1"/><circle cx="380" cy="380" r="330" stroke-opacity="0.15" stroke-width="1"/><circle cx="380" cy="380" r="375" stroke-opacity="0.08" stroke-width="1"/></g><g fill="#F30000"><circle cx="500" cy="180" r="4"/><circle cx="160" cy="470" r="3"/><circle cx="640" cy="420" r="3"/><circle cx="300" cy="650" r="4"/></g></svg><div class="phone scroll"><div class="scr"><img src="../img/app-listfull.jpg" alt="The Dealer Network stock list on a phone"><div class="ov t"></div><div class="ov b"></div></div></div></div>
   </div>
@@ -507,30 +549,40 @@ body{background:#050505;padding-bottom:0}
   </div>
 </div></section>
 
-<section class="sec alt"><div class="w center">
-  <span class="kick">After you buy</span>
-  <h2 class="H">Tracked to your yard. <span class="r">Every step.</span></h2>
-  <p class="lead2">Every car you buy gets its own live tracking page, with a direct line to our team built in.</p>
-  <div class="trk"><div class="phone "><div class="scr"><img src="../img/app-track.jpg" alt="" loading="lazy"></div></div>
-    <div class="chatc"><div class="hd"><i>PP</i><div><b>Play Performance</b><span>&#9679; Online &middot; replies in under a minute</span></div></div>
-      <div class="bb me">Any chance the Navara gets here before Friday?<small>9:41 am</small></div>
-      <div class="bb pp">Yep, it's on the truck now. ETA Thursday arvo 👍<small>9:41 am</small></div>
-      <div class="bb me">Legend. Got a VF wagon coming up soon?<small>9:42 am</small></div>
-      <div class="typing"><span></span><span></span><span></span></div></div>
+<section class="sec alt"><div class="w split">
+  <div class="trkL"><svg class="rings" viewBox="0 0 760 760" aria-hidden="true"><g fill="none" stroke="#F30000"><circle cx="380" cy="380" r="120" stroke-opacity="0.5" stroke-width="1"/><circle cx="380" cy="380" r="190" stroke-opacity="0.35" stroke-width="1"/><circle cx="380" cy="380" r="260" stroke-opacity="0.25" stroke-width="1"/><circle cx="380" cy="380" r="330" stroke-opacity="0.15" stroke-width="1"/><circle cx="380" cy="380" r="375" stroke-opacity="0.08" stroke-width="1"/></g><g fill="#F30000"><circle cx="500" cy="180" r="4"/><circle cx="160" cy="470" r="3"/><circle cx="640" cy="420" r="3"/><circle cx="300" cy="650" r="4"/></g></svg>
+    <div class="phone live" id="livePhone"><div class="scr"><div class="lt">
+      <div class="lt-top"><b>PLAY</b><span>ACQUISITION<br>CENTRE</span><em>DD</em></div>
+      <div class="lt-back">&larr; All my cars</div>
+      <div class="lt-card">
+        <div class="lt-car"><div class="ph" style="background-image:url(../img/cars/navara-1.jpg)"></div><div><small>2021 NISSAN NAVARA ST-X</small><h5 id="ltHead">LOCKED IN</h5><p id="ltSub">You were first. We'll be in touch.</p></div></div>
+        <div class="lt-route"><svg viewBox="0 0 240 54"><path d="M14 38 C 80 6, 160 6, 226 38" fill="none" stroke="#2c2c2c" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/><path id="ltPath" d="M14 38 C 80 6, 160 6, 226 38" fill="none" stroke="#F30000" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="38" r="4" fill="#F30000"/><circle cx="226" cy="38" r="4" fill="none" stroke="#F30000" stroke-width="2"/><g id="ltTruck"><circle r="9" fill="#fff"/><text y="4" text-anchor="middle" font-size="10">&#128666;</text></g></svg>
+          <div class="lt-ends"><span><b>Play Performance</b>Queensland</span><span style="text-align:right"><b>Delivery</b>Dubbo NSW</span></div></div>
+        <div class="lt-facts"><div><small>Est. arrival</small>Thu, 3 Dec</div><div><small>Transport</small>Prestige Car Carriers</div><div><small>Deliver to</small>Dubbo NSW</div><div><small>Paid</small>$39,950</div></div>
+        <ol class="lt-tl" id="ltTl"><li data-i="0"><i></i><div><b>Purchased</b><span>Locked in. You were first.</span></div></li><li data-i="1"><i></i><div><b>Payment confirmed</b><span>Thanks, payment received.</span></div></li><li data-i="2"><i></i><div><b>Being prepared</b><span>Detailed and ready to load.</span></div></li><li data-i="3"><i></i><div><b>On the way</b><span>With Prestige Car Carriers.</span></div></li><li data-i="4"><i></i><div><b>Arriving today</b><span>Driver will call ahead.</span></div></li><li data-i="5"><i></i><div><b>Delivered</b><span>Enjoy the drive!</span></div></li></ol>
+      </div>
+      <div class="lt-tabs"><span>Cars</span><span>Saved</span><span class="on">Track</span><span>Chat</span></div>
+    </div></div></div>
+    <div class="bubble"><i>PP</i><div><b>Play Performance</b>Yep, it's on the truck now. ETA Thursday 👍</div></div>
   </div>
-  <div class="trio3">
-    <div class="t"><div class="ic">&#128205;</div><h3>Live stages</h3><p>From purchased to delivered, updated as it happens.</p></div>
-    <div class="t"><div class="ic">&#128667;</div><h3>Carrier and ETA</h3><p>Transport company, booking reference and arrival date once it's on the truck.</p></div>
-    <div class="t"><div class="ic">&#128172;</div><h3>Sub 1-minute replies</h3><p>Real people, usually in under a minute. Ask about any car, any time.</p></div>
+  <div>
+    <span class="kick">After you buy</span>
+    <h2 class="H">Tracked to your yard. <span class="r">Every step.</span></h2>
+    <p class="lead2">Every car you buy gets its own live tracking page, with a direct line to our team built in. No chasing. Ever.</p>
+    <div class="trio">
+      <div class="t"><div class="ic">&#128205;</div><div><h3>Live stages</h3><p>From purchased to delivered, updated as it happens.</p></div></div>
+      <div class="t"><div class="ic">&#128667;</div><div><h3>Carrier and ETA</h3><p>Transport company, booking reference and arrival date once it's on the truck.</p></div></div>
+      <div class="t"><div class="ic">&#128172;</div><div><h3>Sub 1-minute replies</h3><p>Real people, usually in under a minute. Ask about any car, any time.</p></div></div>
+    </div>
   </div>
 </div></section>
 
 <section class="sec"><div class="w center">
   <span class="kick">Built by a dealer</span>
-  <h2 class="H">We grew <span class="r">42%</span> with this platform. <span class="r">Now it's going public.</span></h2>
-  <p class="lead2">The Dealer Network is the platform Play Performance built to buy and move stock without the auction circus. It helped scale the business 42%. Now we're opening it up to every licensed dealer, free.</p>
+  <h2 class="H">We grew <span class="r">42% in two years</span> with this platform. <span class="r">Now it's going public.</span></h2>
+  <p class="lead2">The Dealer Network is the platform Play Performance built to buy and move stock without the auction circus. It helped scale the business 42% in two years. Now we're opening it up to every licensed dealer, free.</p>
   <div class="big3">
-    <div><b><span data-count="42" data-pre="+">+42</span><em>%</em></b><span>Business growth</span></div>
+    <div><b><span data-count="42" data-pre="+">+42</span><em>%</em></b><span>Growth in 2 years</span></div>
     <div><b><span data-count="10">10</span><em>+</em></b><span>Years in the trade</span></div>
     <div><b>&lt;1<em>min</em></b><span>Average reply</span></div>
     <div><b>AUS</b><span>Delivery, every week</span></div>
@@ -603,7 +655,7 @@ body{background:#050505;padding-bottom:0}
  </g>
  <text x="203" y="108" text-anchor="middle" fill="#fff" font-family="Archivo Black, Arial Black, sans-serif" font-size="13" letter-spacing="7" transform="skewX(-14) translate(24,0)">THE DEALER NETWORK</text>
 </svg><div>&copy; <span id="yr">2026</span> Play Performance &middot; The Dealer Network &middot; <a href="../portal/#signin">Dealer sign in</a> &middot; <a href="tel:1300088808">1300 08 88 08</a></div>
-<div style="max-width:720px;margin:10px auto 0;color:#5e5e5e;font-size:12px">The 42% figure refers to Play Performance's own business growth after building the platform. It is not a promise or prediction of your results. Projected retail and margin figures are estimates only. App screens show example listings.</div></footer>
+<div style="max-width:720px;margin:10px auto 0;color:#5e5e5e;font-size:12px">The 42% figure refers to Play Performance's own business growth over the two years since building the platform. It is not a promise or prediction of your results. Projected retail and margin figures are estimates only. App screens show example listings.</div></footer>
 <div class="mcta" id="mcta"><a class="btn btn-red" href="#join">Get free access &rarr;</a></div>
 
 <script src="../config.js?v=10"></script>
@@ -622,6 +674,19 @@ const count=el=>{if(el.dataset.done)return;el.dataset.done=1;const to=+el.datase
   const t0=performance.now(),dur=1600;const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(Math.round(to*e),c)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');if(t.classList.contains('chatc'))t.classList.add('go');t.querySelectorAll('[data-count]').forEach(count);if(t.dataset.count)count(t);io.unobserve(t)}),{threshold:.18,rootMargin:'0px 0px -6% 0px'});
 document.querySelectorAll('.rv,[data-count],.chatc').forEach(el=>io.observe(el));
+
+// ===== live tracking phone =====
+(()=>{const ph=document.getElementById('livePhone');if(!ph)return;const H=[['LOCKED IN', "You were first. We'll be in touch."], ['PAID', 'Payment confirmed. Thank you.'], ['BEING PREPARED', 'Detailed and ready to load.'], ['ON THE WAY', 'Your car is on the road to you.'], ['ARRIVING TODAY', 'Keep your phone handy.'], ['DELIVERED', 'Enjoy the drive!']];
+  const lis=[...ph.querySelectorAll('.lt-tl li')],ol=ph.querySelector('.lt-tl'),bar=document.createElement('span');bar.className='bar';ol.prepend(bar);
+  const path=ph.querySelector('#ltPath'),truck=ph.querySelector('#ltTruck'),P=path.getTotalLength(),F=[0,0,.08,.55,.9,1];
+  const set=i=>{lis.forEach((li,j)=>{li.classList.toggle('done',j<i||(i===5&&j===5));li.classList.toggle('cur',j===i&&i<5)});
+    const a=lis[0].offsetTop+8,b=lis[i].offsetTop+8;bar.style.height=(b-a)+'px';
+    ph.querySelector('#ltHead').textContent=H[i][0];ph.querySelector('#ltSub').textContent=H[i][1];ph.querySelector('#ltHead').style.color=i===5?'#22c55e':'#fff';
+    path.style.strokeDasharray=P;path.style.strokeDashoffset=P*(1-F[i]);const pt=path.getPointAtLength(P*F[i]);truck.setAttribute('transform','translate('+pt.x+','+pt.y+')')};
+  set(0);if(RM){set(3);return}
+  let i=0,tm=null;const step=()=>{i=(i+1)%6;set(i);tm=setTimeout(step,i===5?3200:i===0?1600:1700)};
+  new IntersectionObserver(es=>{if(es[0].isIntersecting){if(!tm)tm=setTimeout(step,1200)}else{clearTimeout(tm);tm=null}},{threshold:.35}).observe(ph);
+})();
 // scale the hero phone scroll to its rendered height
 const sp=document.querySelector('.phone.scroll');if(sp){const im=sp.querySelector('img');const set=()=>{const h=sp.querySelector('.scr').clientHeight;sp.style.setProperty('--k',h/649)};set();addEventListener('resize',set)}
 const mc=$('mcta');let fv=false;
