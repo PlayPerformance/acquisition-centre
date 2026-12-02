@@ -9,7 +9,7 @@
 <meta name="description" content="The stock platform behind a $32M-a-year car business, free for licensed dealers. Fixed wholesale prices, your margin upfront, one-tap Buy now and tracked delivery.">
 <meta property="og:title" content="Skip the auction. Know your margin. Buy in one tap.">
 <meta property="og:description" content="Free for licensed dealers: fixed wholesale prices, margin upfront, one-tap Buy now, tracked delivery.">
-<meta property="og:image" content="https://thedealernetwork.com/img/app-detail.jpg">
+<meta property="og:image" content="https://thedealernetwork.com/img/app-list.jpg">
 <link rel="icon" href="https://playperformance.com/wp-content/uploads/2023/07/cropped-playperffavi-32x32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Archivo:wdth,wght@125,700;125,800&display=swap" rel="stylesheet">
@@ -317,6 +317,62 @@ body{background:#050505;padding-bottom:0}
 .fq p{margin:0 0 18px;color:#a8a8a8;font-size:16px;line-height:1.6}
 .ftr{border-top:1px solid #151515;padding:34px 20px 110px;text-align:center;color:#777;font-size:13px;line-height:1.7}
 .ftr svg{height:30px;width:auto;margin-bottom:10px}.ftr a{color:#bbb}
+
+.stage{position:relative;min-height:520px;display:flex;align-items:center;justify-content:center}
+.mcard{position:relative;width:340px;max-width:86vw;border-radius:20px;overflow:hidden;background:#111;border:1px solid #2a2a2a;box-shadow:0 40px 90px rgba(0,0,0,.7),0 0 100px rgba(243,0,0,.18);z-index:2}
+.mcard .im{aspect-ratio:3/2;background-size:cover;background-position:center}
+.mcard .bd{padding:18px 20px 6px}
+.mcard .tg{display:inline-block;background:#F30000;color:#fff;font-family:var(--head);font-stretch:125%;font-weight:800;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:4px 8px;border-radius:4px}
+.mcard h4{margin:10px 0 2px;font-size:20px;font-weight:800}
+.mcard .sb{color:#9a9a9a;font-size:13px;margin:0 0 10px}
+.mcard .rw{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid #222;font-size:14px;color:#aaa}
+.mcard .rw b{font-family:var(--head);font-stretch:125%;font-weight:800;color:#fff;font-size:17px}
+.mcard .mg{display:flex;justify-content:space-between;align-items:center;background:rgba(34,197,94,.1);border-top:1px solid rgba(34,197,94,.35);padding:16px 20px;font-weight:700;color:#d8ffe5}
+.mcard .mg b{font-family:var(--head);font-stretch:125%;font-weight:800;color:#22c55e;font-size:30px}
+.ghostc{position:absolute;width:230px;border-radius:16px;overflow:hidden;background:#111;border:1px solid #262626;box-shadow:0 30px 60px rgba(0,0,0,.6);opacity:.85}
+.ghostc .im{aspect-ratio:3/2;background-size:cover;background-position:center}
+.ghostc div.t{padding:10px 12px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.ghostc div.t span{color:#22c55e}
+.ghostc.l{left:2%;top:8%;transform:rotate(-8deg)}.ghostc.r{right:2%;bottom:6%;transform:rotate(7deg)}
+@media(max-width:700px){.ghostc{width:150px}.ghostc div.t{font-size:11px}.stage{min-height:460px}}
+.pill{position:absolute;z-index:3;display:flex;align-items:center;gap:8px;background:#fff;color:#111;font-weight:800;font-size:13px;padding:10px 14px;border-radius:999px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.pill i{width:22px;height:22px;border-radius:50%;background:#22c55e;color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:12px}
+.collage{position:relative;max-width:980px;margin:46px auto 0;display:grid;gap:18px;text-align:left}
+@media(min-width:900px){.collage{grid-template-columns:1.35fr 1fr}}
+.gal{border-radius:20px;overflow:hidden;border:1px solid #242424;background:#0d0d0d;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.gal .g{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:4px;aspect-ratio:16/10}
+.gal .g div{background-size:cover;background-position:center}
+.gal .g div:first-child{grid-row:span 2}
+.gal .cap{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:14px;color:#aaa}
+.gal .cap b{color:#fff;font-size:16px}
+.gal .cap span.n{background:#1c1c1c;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;color:#ddd}
+.side{display:grid;gap:18px}
+.doc{border-radius:20px;background:#f4f4f2;color:#141414;padding:20px;box-shadow:0 30px 70px rgba(0,0,0,.6);transform:rotate(1.5deg)}
+.doc .dh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.doc .dh i{width:36px;height:44px;border-radius:6px;background:#F30000;color:#fff;font-style:normal;font-size:10px;font-weight:800;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+.doc .dh b{font-size:15px;display:block}.doc .dh span{font-size:12px;color:#666}
+.doc .ln{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #ddd;font-size:13px}
+.doc .ln em{font-style:normal;color:#15803d;font-weight:800}
+.mapc{position:relative;border-radius:20px;overflow:hidden;border:1px solid #242424;min-height:170px;background:#0f1115;background-image:linear-gradient(#1a1d24 1px,transparent 1px),linear-gradient(90deg,#1a1d24 1px,transparent 1px);background-size:28px 28px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.mapc:before{content:"";position:absolute;left:-10%;top:58%;width:120%;height:10px;background:#262a33;transform:rotate(-12deg)}
+.mapc:after{content:"";position:absolute;left:38%;top:-10%;width:8px;height:130%;background:#262a33;transform:rotate(18deg)}
+.mapc .ring{position:absolute;left:50%;top:46%;width:120px;height:120px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(243,0,0,.18);border:2px solid rgba(243,0,0,.8);z-index:1}
+.mapc .pin{position:absolute;left:50%;top:46%;transform:translate(-50%,-100%);font-size:26px;z-index:2}
+.mapc .lb{position:absolute;left:14px;bottom:12px;z-index:2;background:rgba(0,0,0,.8);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+.trk{display:grid;gap:40px;align-items:center;margin-top:46px;text-align:left}
+@media(min-width:900px){.trk{grid-template-columns:1fr 1fr}}
+.chatc{max-width:420px;margin:0 auto;border-radius:22px;background:#0d0d0d;border:1px solid #242424;padding:20px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.chatc .hd{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid #1f1f1f;margin-bottom:14px}
+.chatc .hd i{width:38px;height:38px;border-radius:50%;background:#F30000;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.chatc .hd b{display:block;font-size:15px}.chatc .hd span{font-size:12px;color:#22c55e}
+.bb{max-width:82%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.45;margin:0 0 10px}
+.bb.me{margin-left:auto;background:#F30000;border-bottom-right-radius:4px}
+.bb.pp{background:#1d1d1d;border-bottom-left-radius:4px;color:#e5e5e5}
+.bb small{display:block;font-size:11px;opacity:.7;margin-top:4px}
+.typing{display:inline-flex;gap:4px;background:#1d1d1d;padding:12px 14px;border-radius:16px}
+.typing span{width:6px;height:6px;border-radius:50%;background:#888;animation:tp 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes tp{0%,60%,100%{opacity:.3}30%{opacity:1}}
 </style>
 </head>
 <body>
@@ -354,7 +410,14 @@ body{background:#050505;padding-bottom:0}
       <div class="t"><div class="ic">&#9989;</div><div><h3>Your margin, before you buy</h3><p>Decide in seconds, because the numbers are already done.</p></div></div>
     </div>
   </div>
-  <div class="phone "><div class="scr"><img src="../img/app-detail.jpg" alt="" loading="lazy"></div></div>
+  <div class="stage"><svg class="rings" viewBox="0 0 760 760" aria-hidden="true"><g fill="none" stroke="#F30000"><circle cx="380" cy="380" r="120" stroke-opacity="0.5" stroke-width="1"/><circle cx="380" cy="380" r="190" stroke-opacity="0.35" stroke-width="1"/><circle cx="380" cy="380" r="260" stroke-opacity="0.25" stroke-width="1"/><circle cx="380" cy="380" r="330" stroke-opacity="0.15" stroke-width="1"/><circle cx="380" cy="380" r="375" stroke-opacity="0.08" stroke-width="1"/></g><g fill="#F30000"><circle cx="500" cy="180" r="4"/><circle cx="160" cy="470" r="3"/><circle cx="640" cy="420" r="3"/><circle cx="300" cy="650" r="4"/></g></svg>
+    <div class="ghostc l"><div class="im" style="background-image:url(../img/cars/evoque-1.jpg)"></div><div class="t">2019 Range Rover Evoque<span>+$11,238</span></div></div>
+    <div class="ghostc r"><div class="im" style="background-image:url(../img/cars/86-1.jpg)"></div><div class="t">2017 Toyota 86 GTS<span>+$6,238</span></div></div>
+    <div class="mcard"><div class="im" style="background-image:url(../img/cars/hilux-1.jpg)"></div><div class="bd"><span class="tg">Available</span><h4>2023 Toyota HiLux SR5</h4><p class="sb">41,210 km &middot; Auto &middot; Diesel &middot; 4x4</p>
+      <div class="rw"><span>Wholesale price</span><b>$57,950</b></div><div class="rw"><span>Projected retail</span><b>$72,438</b></div></div>
+      <div class="mg"><span>Your margin</span><b>+$14,488</b></div></div>
+    <div class="pill" style="right:6%;top:14%"><i>&#10003;</i>Margin known before you buy</div>
+  </div>
 </div></section>
 
 <section class="sec alt"><div class="w split rev">
@@ -376,7 +439,15 @@ body{background:#050505;padding-bottom:0}
   <span class="kick">Full details</span>
   <h2 class="H">See everything <span class="r">before you buy.</span></h2>
   <p class="lead2">No more buying off three blurry photos and five minutes in a car park.</p>
-  <div class="phones2" style="margin-top:46px"><div class="phone "><div class="scr"><img src="../img/app-list.jpg" alt="" loading="lazy"></div></div><div class="phone "><div class="scr"><img src="../img/app-detail2.jpg" alt="" loading="lazy"></div></div></div>
+  <div class="collage">
+    <div class="gal"><div class="g"><div style="background-image:url(../img/cars/c200-1.jpg)"></div><div style="background-image:url(../img/cars/c200-2.jpg)"></div><div style="background-image:url(../img/cars/c200-3.jpg)"></div></div>
+      <div class="cap"><div><b>2021 Mercedes-Benz C200</b><br>59,203 km &middot; Robina QLD</div><span class="n">&#128247; 24 photos</span></div></div>
+    <div class="side">
+      <div class="doc"><div class="dh"><i>PDF</i><div><b>Mechanical inspection report</b><span>Attached to the listing &middot; example</span></div></div>
+        <div class="ln"><span>Engine &amp; transmission</span><em>&#10003; Pass</em></div><div class="ln"><span>Brakes &amp; suspension</span><em>&#10003; Pass</em></div><div class="ln"><span>Tyres</span><em>&#10003; 80%</em></div><div class="ln"><span>Service history</span><em>&#10003; Full</em></div></div>
+      <div class="mapc"><div class="ring"></div><div class="pin">&#128205;</div><div class="lb">&#128205; Robina QLD &middot; approx. area</div></div>
+    </div>
+  </div>
   <div class="trio3">
     <div class="t"><div class="ic">&#128247;</div><h3>Full photo galleries</h3><p>Every angle, inside and out, plus specs and condition notes.</p></div>
     <div class="t"><div class="ic">&#128295;</div><h3>Mechanical reports</h3><p>Open the inspection report right on the listing.</p></div>
@@ -388,7 +459,13 @@ body{background:#050505;padding-bottom:0}
   <span class="kick">After you buy</span>
   <h2 class="H">Tracked to your yard. <span class="r">Every step.</span></h2>
   <p class="lead2">Every car you buy gets its own live tracking page, with a direct line to our team built in.</p>
-  <div class="phones2" style="margin-top:46px"><div class="phone "><div class="scr"><img src="../img/app-track.jpg" alt="" loading="lazy"></div></div><div class="phone "><div class="scr"><img src="../img/app-chat.jpg" alt="" loading="lazy"></div></div></div>
+  <div class="trk"><div class="phone "><div class="scr"><img src="../img/app-track.jpg" alt="" loading="lazy"></div></div>
+    <div class="chatc"><div class="hd"><i>PP</i><div><b>Play Performance</b><span>&#9679; Online &middot; replies in under a minute</span></div></div>
+      <div class="bb me">Any chance the Navara gets here before Friday?<small>9:41 am</small></div>
+      <div class="bb pp">Yep, it's on the truck now. ETA Thursday arvo 👍<small>9:41 am</small></div>
+      <div class="bb me">Legend. Got a VF wagon coming up soon?<small>9:42 am</small></div>
+      <div class="typing"><span></span><span></span><span></span></div></div>
+  </div>
   <div class="trio3">
     <div class="t"><div class="ic">&#128205;</div><h3>Live stages</h3><p>From purchased to delivered, updated as it happens.</p></div>
     <div class="t"><div class="ic">&#128667;</div><h3>Carrier and ETA</h3><p>Transport company, booking reference and arrival date once it's on the truck.</p></div>
