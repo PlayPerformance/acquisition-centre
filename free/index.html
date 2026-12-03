@@ -698,14 +698,30 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return
 document.querySelectorAll('.rv,[data-count],.chatc').forEach(el=>io.observe(el));
 
 
-// ===== odometer counters =====
-document.querySelectorAll('.odo').forEach(el=>{const v=Number(el.dataset.odo).toLocaleString('en-AU');
-  if(RM){el.textContent=v;return}
-  el.innerHTML=[...v].map(ch=>/[0-9]/.test(ch)?'<span class="dg"><i>'+Array.from({length:40},(_,k)=>'<span>'+(k%10)+'</span>').join('')+'</i></span>':'<span>'+ch+'</span>').join('');
-  el.dataset.v=v;el.setAttribute('aria-label',v);
-  new IntersectionObserver((es,ob)=>{if(!es[0].isIntersecting)return;ob.disconnect();
-    [...el.querySelectorAll('.dg i')].forEach((c,idx,arr)=>{const d=Number(el.dataset.v.replace(/[^0-9]/g,'')[idx]);const turns=10*(1+ (arr.length-idx)%3);c.style.transitionDelay=(idx*0.12)+'s';requestAnimationFrame(()=>{c.style.transform='translateY(-'+(turns+d)+'em)'})});
-    setTimeout(()=>el.classList.add('lit'),3200)},{threshold:.4}).observe(el)});
+// ===== odometer counters (real figures) =====
+// 16,398 cars purchased as of 3 Dec 2026 3:08pm AEST, rising at Play Performance's real pace (~85 cars a week),
+// plus every car actually bought through The Dealer Network (read live from the database).
+const ODO_BASE=16398, ODO_ANCHOR=Date.parse('2026-12-03T05:08:00Z'), ODO_PER=7*864e5/85;
+let odoReal=0;
+const odoTotal=()=>ODO_BASE+Math.max(0,Math.floor((Date.now()-ODO_ANCHOR)/ODO_PER))+odoReal;
+const ROWS=60;
+const odoBuild=(el,v)=>{el.innerHTML=[...v].map(ch=>/[0-9]/.test(ch)?'<span class="dg"><i>'+Array.from({length:ROWS},(_,k)=>'<span>'+(k%10)+'</span>').join('')+'</i></span>':'<span>'+ch+'</span>').join('');el.dataset.v=v;el._pos=[...el.querySelectorAll('.dg i')].map(()=>0)};
+const odoSet=(el,v,spin)=>{if(!el.dataset.v||el.dataset.v.length!==v.length)odoBuild(el,v);el.setAttribute('aria-label',v);
+  const ds=v.replace(/[^0-9]/g,''),cols=[...el.querySelectorAll('.dg i')];
+  cols.forEach((c,idx)=>{const d=+ds[idx];let cur=el._pos[idx]||0,t;
+    if(spin){t=10*(1+(cols.length-idx)%3)+d;c.style.transitionDelay=(idx*0.12)+'s'}
+    else{t=cur-(cur%10)+d;if(t<cur)t+=10;c.style.transitionDelay='0s'}
+    if(t>=ROWS){c.style.transition='none';cur=cur%10;c.style.transform='translateY(-'+cur+'em)';void c.offsetHeight;c.style.transition='';t=cur-(cur%10)+d;if(t<cur)t+=10}
+    el._pos[idx]=t;requestAnimationFrame(()=>{c.style.transform='translateY(-'+t+'em)'})});
+  el.dataset.v=v};
+const odos=[...document.querySelectorAll('.odo')];
+const odoFetch=async()=>{try{const C=window.PP_CONFIG;const r=await fetch(C.url+'/rest/v1/rpc/dn_purchase_count',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+C.key,'Content-Type':'application/json'},body:'{}'});if(r.ok){const n=await r.json();if(typeof n==='number')odoReal=n}}catch(e){}};
+const odoTick=()=>{const v=odoTotal().toLocaleString('en-AU');odos.forEach(el=>{if(el.dataset.shown&&el.dataset.v!==v){odoSet(el,v,false);el.classList.remove('lit');void el.offsetWidth;el.classList.add('lit')}})};
+odos.forEach(el=>{const v=odoTotal().toLocaleString('en-AU');el.textContent=v;
+  if(RM){el.dataset.shown=1;el.dataset.v=v;return}
+  odoBuild(el,v);
+  new IntersectionObserver((es,ob)=>{if(!es[0].isIntersecting)return;ob.disconnect();el.dataset.shown=1;odoSet(el,odoTotal().toLocaleString('en-AU'),true);setTimeout(()=>el.classList.add('lit'),3200)},{threshold:.4}).observe(el)});
+odoFetch().then(odoTick);setInterval(()=>odoFetch().then(odoTick),60000);setInterval(odoTick,15000);
 
 // ===== live tracking phone =====
 (()=>{const ph=document.getElementById('livePhone');if(!ph)return;const H=[['LOCKED IN', "You were first. We'll be in touch."], ['PAID', 'Payment confirmed. Thank you.'], ['BEING PREPARED', 'Detailed and ready to load.'], ['ON THE WAY', 'Your car is on the road to you.'], ['ARRIVING TODAY', 'Keep your phone handy.'], ['DELIVERED', 'Enjoy the drive!']];
