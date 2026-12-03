@@ -442,3 +442,5 @@ body.chatmode main{padding-bottom:calc(var(--nav-h) + var(--sab) + 90px)}
 .repi a{color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .repimg{display:block;margin-bottom:10px;border-radius:10px;overflow:hidden;border:1px solid #262626}
 .repimg img{display:block;width:100%}
+
+.buybar .askb{flex:0 0 auto;min-width:50px;padding:0 12px;margin-right:8px}

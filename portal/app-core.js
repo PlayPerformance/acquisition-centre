@@ -264,8 +264,8 @@ function vehiclePage(id){
   else if(st==='draft')status=`<div class="banner">Hidden from buyers (admin preview).</div>`;
   const buyBtn=`<button class="btn btn-red btn-block" data-act="buy" data-id="${v.id}" ${v.price?'':'disabled'}>${S.uid?'Buy now':'Sign in to buy'}</button>`;
   const actions=`<div class="actrow">${true?`<button class="btn btn-line" data-save="${v.id}">${sv?I.heartF.replace('<svg','<svg width="20" height="20" style="color:var(--red)"'):I.heart.replace('<svg','<svg width="20" height="20"')} ${sv?'Saved':'Save'}</button>`:''}<button class="btn btn-line" data-act="share" data-id="${v.id}">${I.share.replace('<svg','<svg width="20" height="20"')} Share</button></div>`;
-  const buybox=`<div class="card buybox">${st==='available'?`<div class="pl">Wholesale price</div><span class="price" style="margin-bottom:6px">${money(v.price)||'POA'}</span>${priceSub(v,'psub big')}<div style="height:14px"></div>${buyBtn}<p class="note" style="margin:12px 0 0">You'll confirm on the next screen. We then call you to arrange payment and delivery.</p>`:st==='mine'?'<b class="h-x">Yours</b>':'<b class="h-x">Sold</b>'}${actions}</div>`;
-  const bar=st==='available'?`<div class="buybar"><div class="p"><small>Wholesale</small><span class="price">${money(v.price)||'POA'}</span>${Number(v.price)>0?`<small class="rt">Retail ${money(retail(v))}</small>`:''}</div><button class="btn btn-red" data-act="buy" data-id="${v.id}" ${v.price?'':'disabled'}>${S.uid?'Buy now':'Sign in to buy'}</button></div>`:'';
+  const buybox=`<div class="card buybox">${st==='available'?`<div class="pl">Wholesale price</div><span class="price" style="margin-bottom:6px">${money(v.price)||'POA'}</span>${priceSub(v,'psub big')}<div style="height:14px"></div>${buyBtn}${!S.isAdmin?`<button class="btn btn-line btn-block" data-act="ask" data-id="${v.id}" style="margin-top:10px">${I.chat.replace('<svg','<svg width="20" height="20"')} Ask us a question</button>`:''}<p class="note" style="margin:12px 0 0">You'll confirm on the next screen. We then call you to arrange payment and delivery.</p>`:st==='mine'?'<b class="h-x">Yours</b>':'<b class="h-x">Sold</b>'}${actions}</div>`;
+  const bar=st==='available'?`<div class="buybar"><div class="p"><small>Wholesale</small><span class="price">${money(v.price)||'POA'}</span>${Number(v.price)>0?`<small class="rt">Retail ${money(retail(v))}</small>`:''}</div>${!S.isAdmin?`<button class="btn btn-line askb" data-act="ask" data-id="${v.id}" aria-label="Ask us a question">${I.chat.replace('<svg','<svg width="22" height="22"')}</button>`:''}<button class="btn btn-red" data-act="buy" data-id="${v.id}" ${v.price?'':'disabled'}>${S.uid?'Buy now':'Sign in to buy'}</button></div>`:'';
   return `<div class="vgrid"><div>
     <div class="vhero">${galleryHtml(v)}
       <button class="back-fab" data-act="back" aria-label="Back">←</button>
@@ -287,7 +287,7 @@ function vehiclePage(id){
     ${hl.length?`<div class="card hl"><h3 class="h-x">Highlights</h3><ul>${hl.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`:''}
     ${acc}
     <div class="mobile-actions">${actions}</div>
-    ${!S.isAdmin?`<button class="btn btn-line btn-block" data-act="ask" data-id="${v.id}" style="margin-top:6px">${I.chat.replace('<svg','<svg width="20" height="20"')} Ask us about this car</button>`:''}<p class="note" style="text-align:center;margin-top:14px">Or call ${PHONE}</p>
+    ${!S.isAdmin?`<button class="btn btn-line btn-block" data-act="ask" data-id="${v.id}" style="margin-top:6px">${I.chat.replace('<svg','<svg width="20" height="20"')} Ask us a question</button>`:''}<p class="note" style="text-align:center;margin-top:14px">Or call ${PHONE}</p>
   </div><div>${buybox}</div></div>${bar}`;
 }
 
@@ -300,13 +300,12 @@ async function buyNow(id){
   const res=await sheet(`<h3 class="h-x">Confirm <span class="red">purchase</span></h3>
     <div class="car">${ph?`<img ${tsrc(ph)} alt="">`:''}<div><b>${esc(vName(v))}</b><span class="price">${money(v.price)}</span><div class="psub" style="margin-top:2px">Wholesale · projected retail ${money(retail(v))}</div></div></div>
     <div class="fg" id="locW"><label class="lbl" for="bLoc">Deliver to (suburb, state)<span class="req">*</span></label><input id="bLoc" class="inp" placeholder="e.g. Parramatta NSW" autocomplete="address-level2"></div>
-    <div class="fg"><label class="lbl" for="bCom">Anything we should know? <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="bCom" class="inp" rows="2" placeholder="Best time to call, finance, trade-in…"></textarea></div>
     <label class="check"><input type="checkbox" id="bOk"><span>I'm committing to buy this car for <b>${money(v.price)}</b>. Play Performance will call me to arrange payment.</span></label>
     <div class="err" id="bErr"></div>
     <div class="row"><button class="btn btn-line" data-m="">Cancel</button><button class="btn btn-red" id="bGo">Confirm</button></div>`,
     (s,close)=>{
       s.querySelector('#bGo').onclick=()=>{if(!s.querySelector('#bLoc').value.trim()){s.querySelector('#bErr').textContent='Tell us where to deliver it.';s.querySelector('#bLoc').focus();return}if(!s.querySelector('#bOk').checked){s.querySelector('#bErr').textContent='Tick the box to confirm.';return}
-        close({delivery:'Delivery',location:s.querySelector('#bLoc').value.trim(),comments:s.querySelector('#bCom').value.trim()})};
+        close({delivery:'Delivery',location:s.querySelector('#bLoc').value.trim(),comments:''})};
     });
   if(!res||typeof res!=='object')return;
   S.busy=true;toast('Securing your car…');
