@@ -321,6 +321,14 @@ body{background:#050505;padding-bottom:0}
 .ftr{border-top:1px solid #151515;padding:34px 20px 110px;text-align:center;color:#777;font-size:13px;line-height:1.7}
 .ftr svg{height:30px;width:auto;margin-bottom:10px}.ftr a{color:#bbb}
 
+.odo{display:inline-flex;align-items:flex-end;line-height:1}
+.odo span{display:inline-block!important;margin:0!important;font:inherit!important;letter-spacing:inherit!important;text-transform:none!important;color:inherit!important;line-height:1em!important}
+.odo .dg{display:inline-block!important;height:1em;overflow:hidden;position:relative;vertical-align:bottom}
+.odo .dg i{display:block;font-style:normal;transition:transform 2.6s cubic-bezier(.15,.8,.2,1)}
+.odo .dg i span{display:block!important;height:1em}
+.odo.lit{animation:odoglow 2.8s ease-in-out infinite}
+@keyframes odoglow{0%,100%{text-shadow:none}50%{text-shadow:0 0 18px rgba(243,0,0,.55)}}
+
 .trkL{position:relative}
 .phone.live .scr{background:#000}
 .lt{position:absolute;inset:0;text-align:left;padding:34px 10px 0;font-size:10px;color:#fff;display:flex;flex-direction:column}
@@ -489,7 +497,7 @@ body{background:#050505;padding-bottom:0}
       <p class="sub">Instant access to <b style="color:#fff">true wholesale cars</b>, without bidding against other dealers. Every car 40-point checked and driven, your margin shown upfront, delivered and tracked to your yard. This was our private platform. Now it's yours.</p>
       <div class="acts"><a class="btn btn-red" href="#join">Get free access &rarr;</a><a class="ghost" href="#how">See how it works</a></div>
       <div class="dlr">&#128274; <b>Licensed dealers only.</b> True wholesale, not retail disguised as wholesale.</div>
-      <div class="proofl"><span><b>12 years</b> in business</span><span><b data-count="16398" data-comma="1">16,398</b> cars sold</span><span><b>&lt;1 min</b> replies</span></div>
+      <div class="proofl"><span><b>12 years</b> in business</span><span><b class="odo" data-odo="16398">16,398</b> cars purchased</span><span><b>&lt;1 min</b> replies</span></div>
     </div>
     <div style="position:relative"><svg class="rings" viewBox="0 0 760 760" aria-hidden="true"><g fill="none" stroke="#F30000"><circle cx="380" cy="380" r="120" stroke-opacity="0.5" stroke-width="1"/><circle cx="380" cy="380" r="190" stroke-opacity="0.35" stroke-width="1"/><circle cx="380" cy="380" r="260" stroke-opacity="0.25" stroke-width="1"/><circle cx="380" cy="380" r="330" stroke-opacity="0.15" stroke-width="1"/><circle cx="380" cy="380" r="375" stroke-opacity="0.08" stroke-width="1"/></g><g fill="#F30000"><circle cx="500" cy="180" r="4"/><circle cx="160" cy="470" r="3"/><circle cx="640" cy="420" r="3"/><circle cx="300" cy="650" r="4"/></g></svg><div class="phone scroll"><div class="scr"><img src="../img/app-listfull.jpg" alt="The Dealer Network stock list on a phone"><div class="ov t"></div><div class="ov b"></div></div></div></div>
   </div>
@@ -597,7 +605,7 @@ body{background:#050505;padding-bottom:0}
   <p class="lead2">The Dealer Network is brought to you by Play Performance, one of Australia's biggest independent performance car dealers. We're offering you exclusive access to our network's wholesale buying power and the strategies behind it.</p>
   <div class="big3">
     <div><b><span data-count="12">12</span></b><span>Years in business</span></div>
-    <div><b><span data-count="16398" data-comma="1">16,398</span></b><span>Cars sold to the public</span></div>
+    <div><b><span class="odo" data-odo="16398">16,398</span></b><span>Cars purchased</span></div>
     <div><b>&lt;1<em>min</em></b><span>Average reply</span></div>
     <div><b>AUS</b><span>Delivery, every week</span></div>
   </div>
@@ -688,6 +696,16 @@ const count=el=>{if(el.dataset.done)return;el.dataset.done=1;const to=+el.datase
   const t0=performance.now(),dur=1600;const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(Math.round(to*e),c)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');if(t.classList.contains('chatc'))t.classList.add('go');t.querySelectorAll('[data-count]').forEach(count);if(t.dataset.count)count(t);io.unobserve(t)}),{threshold:.18,rootMargin:'0px 0px -6% 0px'});
 document.querySelectorAll('.rv,[data-count],.chatc').forEach(el=>io.observe(el));
+
+
+// ===== odometer counters =====
+document.querySelectorAll('.odo').forEach(el=>{const v=Number(el.dataset.odo).toLocaleString('en-AU');
+  if(RM){el.textContent=v;return}
+  el.innerHTML=[...v].map(ch=>/[0-9]/.test(ch)?'<span class="dg"><i>'+Array.from({length:40},(_,k)=>'<span>'+(k%10)+'</span>').join('')+'</i></span>':'<span>'+ch+'</span>').join('');
+  el.dataset.v=v;el.setAttribute('aria-label',v);
+  new IntersectionObserver((es,ob)=>{if(!es[0].isIntersecting)return;ob.disconnect();
+    [...el.querySelectorAll('.dg i')].forEach((c,idx,arr)=>{const d=Number(el.dataset.v.replace(/[^0-9]/g,'')[idx]);const turns=10*(1+ (arr.length-idx)%3);c.style.transitionDelay=(idx*0.12)+'s';requestAnimationFrame(()=>{c.style.transform='translateY(-'+(turns+d)+'em)'})});
+    setTimeout(()=>el.classList.add('lit'),3200)},{threshold:.4}).observe(el)});
 
 // ===== live tracking phone =====
 (()=>{const ph=document.getElementById('livePhone');if(!ph)return;const H=[['LOCKED IN', "You were first. We'll be in touch."], ['PAID', 'Payment confirmed. Thank you.'], ['BEING PREPARED', 'Detailed and ready to load.'], ['ON THE WAY', 'Your car is on the road to you.'], ['ARRIVING TODAY', 'Keep your phone handy.'], ['DELIVERED', 'Enjoy the drive!']];
